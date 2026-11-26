@@ -1,0 +1,170 @@
+<!-- Mobile Backdrop Overlay (closes sidebar when tapping outside) -->
+<div id="sidebar-backdrop" onclick="toggleSidebar()"
+  class="fixed inset-0 z-30 bg-gray-900/50 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+  class="fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+
+  <!-- Brand Header -->
+  <div class="h-16 flex items-center justify-between px-5 border-b border-gray-200 dark:border-gray-800 shrink-0">
+    <a href="{{ url_for('main.home') }}" class="flex items-center gap-3">
+      <span
+        class="w-9 h-9 rounded-lg bg-blue-600 text-white font-bold text-lg flex items-center justify-center shadow-xs">
+        E
+      </span>
+      <div class="leading-tight">
+        <div class="font-bold text-gray-900 dark:text-white text-base">EduFlow</div>
+        <div class="text-[10px] font-semibold tracking-wider text-gray-500 dark:text-gray-400 uppercase">
+          Campus Portal
+        </div>
+      </div>
+    </a>
+
+    <!-- Mobile Close Button -->
+    <button type="button" onclick="toggleSidebar()" aria-label="Close sidebar"
+      class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Scrollable Navigation -->
+  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+    {# 1. General Links #}
+    {% set general_links = [
+    ("Overview", url_for("main.home")),
+    ("Course Catalog", url_for("main.course_catalog")),
+    ("Notices", url_for("main.notices"))
+    ] %}
+    {% if current_user.is_authenticated %}
+    {% set _ = general_links.append(("Notifications", url_for("main.notifications"))) %}
+    {% endif %}
+
+    {# 2. Faculty / Teacher Links (Dynamic per assigned course) #}
+    {% set teacher_links = [] %}
+    {% if current_user.is_authenticated and (current_user.is_teacher or current_user.is_admin) %}
+    {% if current_user.teacher_profile %}
+    {% set _ = teacher_links.append(("Teacher Profile", url_for("teacher.get_my_profile"))) %}
+    {% endif %}
+    {% set _ = teacher_links.append(("Assigned Courses", url_for("teacher.get_my_courses"))) %}
+    {% if current_user.teacher_profile %}
+    {% for c in current_user.teacher_profile.courses %}
+    {% set _ = teacher_links.extend([
+    (c.code ~ " Roster", url_for("teacher.course_roster", course_id=c.id)),
+    (c.code ~ " Attendance", url_for("teacher.bulk_course_attendance", course_id=c.id)),
+    (c.code ~ " Assignments", url_for("teacher.course_assignments", course_id=c.id))
+    ]) %}
+    {% endfor %}
+    {% endif %}
+    {% endif %}
+
+    {# 3. Student Portal Links (Dynamic by role) #}
+    {% set student_links = [] %}
+    {% if current_user.is_authenticated %}
+    {% if current_user.is_admin or current_user.is_teacher %}
+    {% set _ = student_links.append(("All Students", url_for("student.students_collection"))) %}
+    {% if current_user.is_admin %}
+    {% set _ = student_links.append(("Bulk Import (CSV)", url_for("student.bulk_create_students"))) %}
+    {% endif %}
+    {% endif %}
+    {% if current_user.is_student and current_user.student_profile %}
+    {% set sid = current_user.student_profile.id %}
+    {% set _ = student_links.extend([
+    ("My Student Profile", url_for("student.get_my_profile")),
+    ("Guardian Info", url_for("student.manage_student_guardians", student_id=sid)),
+    ("My Courses", url_for("student.student_courses", student_id=sid)),
+    ("My Timetable", url_for("student.get_my_timetable")),
+    ("My Assignments", url_for("student.get_my_assignments")),
+    ("My Attendance", url_for("student.student_attendance", student_id=sid)),
+    ("My Grades", url_for("student.student_grades", student_id=sid)),
+    ("My Transcript", url_for("student.get_student_transcript", student_id=sid)),
+    ("My Fees", url_for("student.get_student_fees", student_id=sid)),
+    ("My Leave Requests", url_for("student.manage_my_leave_requests"))
+    ]) %}
+    {% endif %}
+    {% endif %}
+
+    {% set nav_sections = [
+    ("General", True, general_links),
+    ("Administration", current_user.is_authenticated and current_user.is_admin, [
+    ("Admin Dashboard", url_for("admin.dashboard_stats")),
+    ("Manage Users", url_for("admin.manage_users")),
+    ("Departments", url_for("admin.manage_departments")),
+    ("Fee Structures", url_for("admin.manage_fee_structures")),
+    ("Audit Logs", url_for("admin.audit_logs"))
+    ]),
+    ("Faculty / Teacher", teacher_links | length > 0, teacher_links),
+    ("Student Portal", student_links | length > 0, student_links)
+    ] %}
+
+    {% for section_name, is_visible, links in nav_sections %}
+    {% if is_visible %}
+    <div>
+      <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+        {{ section_name }}
+      </div>
+      <div class="space-y-1">
+        {% for label, url in links %}
+        {% set is_active = request.path == url %}
+        <a href="{{ url }}" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors
+                {% if is_active %}
+                  bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300
+                {% else %}
+                  text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white
+                {% endif %}">
+          {{ label }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </nav>
+
+  <!-- Sticky Bottom Account Footer -->
+  <div class="p-3 border-t border-gray-200 dark:border-gray-800 shrink-0">
+    {% if current_user.is_authenticated %}
+    {% if current_user.is_student and current_user.student_profile %}
+    {% set profile_url = url_for('student.get_my_profile') %}
+    {% elif current_user.is_teacher and current_user.teacher_profile %}
+    {% set profile_url = url_for('teacher.get_my_profile') %}
+    {% else %}
+    {% set profile_url = url_for('auth.get_current_user') %}
+    {% endif %}
+
+    <div class="flex items-center justify-between gap-2 px-2 py-1.5">
+      <a href="{{ profile_url }}" class="flex items-center gap-2.5 min-w-0 group">
+        <img src="{{ current_user.avatar_url }}" alt="{{ current_user.username }}"
+          class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-gray-700 shrink-0" />
+        <div class="min-w-0">
+          <div class="text-sm font-semibold text-gray-900 dark:text-white truncate group-hover:text-blue-600">
+            {{ current_user.username }}
+          </div>
+          <div class="text-[11px] text-gray-500 dark:text-gray-400 capitalize">
+            {{ current_user.role.value | lower }}
+          </div>
+        </div>
+      </a>
+
+      <!-- Logout Link (Matches auth.logout GET /logout) -->
+      <form action="{{ url_for('auth.logout') }}" method="POST" class="shrink-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" title="Logout"
+          class="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <a href="{{ url_for('auth.login') }}"
+      class="w-full flex justify-center items-center py-2 px-4 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+      Sign In
+    </a>
+    {% endif %}
+  </div>
+</aside>

@@ -1,0 +1,28 @@
+<!-- app/templates/admin/audit_logs.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+  <table class="w-full text-left border-collapse text-sm">
+    <thead>
+      <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase text-gray-500">
+        <th class="py-3.5 px-6">Timestamp (UTC)</th>
+        <th class="py-3.5 px-6">Admin</th>
+        <th class="py-3.5 px-6">Action</th>
+        <th class="py-3.5 px-6">Target & Details</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+      {% for log in logs %}
+      <tr>
+        <td class="py-3.5 px-6 font-mono text-xs text-gray-500 whitespace-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td class="py-3.5 px-6 font-medium text-gray-900 dark:text-white">{{ log.actor.username if log.actor else 'System' }}</td>
+        <td class="py-3.5 px-6"><span class="px-2 py-0.5 text-xs font-bold rounded bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">{{ log.action }}</span></td>
+        <td class="py-3.5 px-6 text-xs text-gray-600 dark:text-gray-300">{{ log.target or '' }}{% if log.details %} — {{ log.details }}{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="p-6 text-center text-gray-500">No audit logs recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+
+  <!-- Top Info & Quick Link -->
+  <div
+    class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    <div class="text-sm text-gray-600 dark:text-gray-300">
+      Showing class schedule for <span class="font-semibold text-gray-900 dark:text-white">{{ student.full_name
+        }}</span>
+      ({{ student.grade_level }}{% if student.section %} • Sec {{ student.section }}{% endif %})
+    </div>
+    <a href="{{ url_for('student.student_courses', student_id=student.id) }}"
+      class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 transition">
+      Manage Enrolled Courses →
+    </a>
+  </div>
+
+  {% if not has_courses %}
+  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
+    <p class="text-sm text-gray-600 dark:text-gray-400">
+      You are not enrolled in any courses yet. Enroll in courses to see your weekly timetable.
+    </p>
+  </div>
+  {% else %}
+  <!-- Weekly Grid (Monday - Saturday) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    {% for day, day_slots in schedule.items() %}
+    {% set is_today = (day.value == today_idx) %}
+    <div
+      class="bg-white dark:bg-gray-800 rounded-xl border {% if is_today %}border-blue-500 ring-1 ring-blue-500{% else %}border-gray-200 dark:border-gray-700{% endif %} shadow-xs flex flex-col overflow-hidden">
+
+      <!-- Day Header -->
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between
+        {% if is_today %}bg-blue-50/70 dark:bg-blue-900/20{% else %}bg-gray-50 dark:bg-gray-900/50{% endif %}">
+        <h3 class="font-bold text-sm text-gray-900 dark:text-white capitalize">
+          {{ day.name | lower }}
+        </h3>
+        {% if is_today %}
+        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-600 text-white">
+          Today
+        </span>
+        {% else %}
+        <span class="text-xs text-gray-500 dark:text-gray-400">
+          {{ day_slots | length }} class{{ 'es' if day_slots | length != 1 else '' }}
+        </span>
+        {% endif %}
+      </div>
+
+      <!-- Day Slots -->
+      <div class="p-4 flex-1 space-y-3">
+        {% if day_slots %}
+        {% for slot in day_slots %}
+        <div
+          class="p-3.5 rounded-lg border border-gray-100 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/40 hover:border-blue-300 dark:hover:border-blue-700 transition">
+          <div class="flex items-center justify-between gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
+            <span>{{ slot.start_time.strftime('%I:%M %p') }} – {{ slot.end_time.strftime('%I:%M %p') }}</span>
+            {% if slot.room_number %}
+            <span
+              class="px-2 py-0.5 rounded bg-gray-200/70 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-[11px]">
+              {{ slot.room_number }}
+            </span>
+            {% endif %}
+          </div>
+
+          <div class="mt-1.5 font-bold text-sm text-gray-900 dark:text-white">
+            {{ slot.course.code }}: {{ slot.course.name }}
+          </div>
+
+          {% if slot.teacher_name %}
+          <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Instructor: {{ slot.teacher_name }}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="h-24 flex items-center justify-center text-xs text-gray-400 dark:text-gray-500">
+          No classes scheduled
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

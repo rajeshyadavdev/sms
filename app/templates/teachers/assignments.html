@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+  <a href="{{ url_for('teacher.get_my_courses') }}"
+    class="inline-block text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+    ← Back to Courses
+  </a>
+
+  <!-- Post New Assignment Form -->
+  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-4">Post New Assignment</h2>
+
+    <form method="POST" action="{{ url_for('teacher.course_assignments', course_id=course.id) }}" class="space-y-4">
+      {{ form.hidden_tag() }}
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="md:col-span-2">
+          {{ form.title.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.title(placeholder="e.g., Chapter 4 Problem Set", class="w-full px-3 py-2 text-sm rounded-lg border
+          border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white") }}
+        </div>
+        <div>
+          {{ form.due_date.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.due_date(type="datetime-local", class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300
+          dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white") }}
+        </div>
+        <div>
+          {{ form.max_marks.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.max_marks(step="0.5", class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300
+          dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white") }}
+        </div>
+      </div>
+
+      <div>
+        {{ form.description.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+        {{ form.description(rows="2", placeholder="Instructions for students...", class="w-full px-3 py-2 text-sm
+        rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white")
+        }}
+      </div>
+
+      <div class="flex justify-end">
+        {{ form.submit(class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
+      </div>
+    </form>
+  </div>
+
+  <!-- Existing Assignments List -->
+  <div
+    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <h3 class="text-base font-bold text-gray-900 dark:text-white">Posted Assignments ({{ assignments | length }})</h3>
+    </div>
+
+    {% if assignments %}
+    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+      {% for item in assignments %}
+      <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="font-bold text-sm text-gray-900 dark:text-white">{{ item.title }}</h4>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Due: {{ item.due_date.strftime('%d %b %Y, %I:%M %p') }} • Max Marks: {{ item.max_marks }} • {{
+            item.submissions | length }} submission(s)
+          </p>
+        </div>
+        <a href="{{ url_for('teacher.view_assignment_submissions', assignment_id=item.id) }}"
+          class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 transition shrink-0 text-center">
+          Review & Grade ({{ item.submissions | length }})
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
+      No assignments posted for {{ course.code }} yet.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

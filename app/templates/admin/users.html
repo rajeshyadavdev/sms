@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+
+  <!-- Role Filter Pills -->
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{{ url_for('admin.manage_users') }}"
+      class="px-3.5 py-1.5 rounded-lg text-xs font-semibold {% if not role_filter %}bg-blue-600 text-white{% else %}bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700{% endif %}">
+      All Users
+    </a>
+    {% for r in roles %}
+    <a href="{{ url_for('admin.manage_users', role=r.name) }}"
+      class="px-3.5 py-1.5 rounded-lg text-xs font-semibold {% if role_filter == r.name %}bg-blue-600 text-white{% else %}bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700{% endif %}">
+      {{ r.value }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Users Table -->
+  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            <th class="py-3.5 px-6">User</th>
+            <th class="py-3.5 px-6">Role</th>
+            <th class="py-3.5 px-6">Account Status</th>
+            <th class="py-3.5 px-6 text-right">Save</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          {% for u in users %}
+          <tr>
+            <td class="py-3.5 px-6">
+              <div class="flex items-center gap-3">
+                <img src="{{ u.avatar_url }}" alt="{{ u.username }}" class="w-8 h-8 rounded-full object-cover" />
+                <div>
+                  <div class="font-semibold text-gray-900 dark:text-white">{{ u.username }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ u.email }}</div>
+                </div>
+              </div>
+            </td>
+            <form method="POST" action="{{ url_for('admin.update_user_access', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <td class="py-3.5 px-6">
+                <select name="role" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                  {% for r in roles %}
+                  <option value="{{ r.name }}" {% if u.role == r %}selected{% endif %}>{{ r.value }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td class="py-3.5 px-6">
+                <select name="status" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                  {% for st in statuses %}
+                  <option value="{{ st.name }}" {% if u.status == st %}selected{% endif %}>{{ st.value }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td class="py-3.5 px-6 text-right">
+                <button type="submit"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition cursor-pointer">
+                  Update
+                </button>
+              </td>
+            </form>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}403 — Access Denied{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4">
+  <div class="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-8 text-center shadow-xs space-y-5">
+    
+    <div class="mx-auto w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    </div>
+
+    <div>
+      <span class="text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Error 403</span>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mt-1">Access Denied</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+        You don't have permission to view this page. Please check that you are signed in with the right role.
+      </p>
+    </div>
+
+    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+      <a href="{{ url_for('main.home') }}"
+        class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+        Go to Overview
+      </a>
+      <button type="button" onclick="history.back()"
+        class="px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer">
+        ← Go Back
+      </button>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

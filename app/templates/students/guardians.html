@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+  <!-- Back Navigation -->
+  <div class="flex items-center justify-between">
+    <a href="{{ url_for('student.get_student', student_id=student.id) }}"
+      class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+      ← Back to {{ student.full_name }}'s Profile
+    </a>
+    <span class="text-xs font-mono text-gray-500 dark:text-gray-400">Roll: {{ student.roll_number }}</span>
+  </div>
+
+  <!-- Current Guardian Summary Card -->
+  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-gray-700">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ student.guardian_name }}</h2>
+        <span
+          class="inline-block mt-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+          {{ student.guardian_relation }}
+        </span>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div>
+        <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider">Phone Number</dt>
+        <dd class="font-semibold text-gray-900 dark:text-white mt-1">{{ student.guardian_phone }}</dd>
+      </div>
+      <div>
+        <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider">Email Address</dt>
+        <dd class="font-semibold text-gray-900 dark:text-white mt-1">{{ student.guardian_email or '—' }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <!-- Edit Guardian Form (Admin & Student Owner Only) -->
+  {% if can_edit %}
+  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
+    <h3 class="text-base font-bold text-gray-900 dark:text-white mb-4">Update Guardian Information</h3>
+
+    <form method="POST" action="{{ url_for('student.manage_student_guardians', student_id=student.id) }}"
+      class="space-y-4">
+      {{ form.hidden_tag() }}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          {{ form.guardian_name.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.guardian_name(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600
+          bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {% for err in form.guardian_name.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          {{ form.guardian_relation.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.guardian_relation(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300
+          dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2
+          focus:ring-blue-500") }}
+        </div>
+
+        <div>
+          {{ form.guardian_phone.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.guardian_phone(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300
+          dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2
+          focus:ring-blue-500") }}
+          {% for err in form.guardian_phone.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          {{ form.guardian_email.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+          {{ form.guardian_email(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300
+          dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2
+          focus:ring-blue-500") }}
+          {% for err in form.guardian_email.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        {{ form.submit(class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

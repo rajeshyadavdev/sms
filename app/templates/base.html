@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ title or "EduFlow" }}{% endblock %}</title>
+
+  <!-- 1. Apply saved theme BEFORE page renders (prevents white flash) -->
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+  
+
+  <!-- 2. Compiled Production Tailwind CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]']
+    }
+  </script>
+
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 antialiased">
+  <!-- Responsive Sidebar -->
+  {% include "macros/_sidebar.html" %}
+
+  <!-- Main Content Wrapper (offset by w-64 on large screens) -->
+  <div class="lg:pl-64 flex flex-col min-h-screen w-full">
+    {% include "macros/_header.html" %}
+
+    <main class="flex-1 w-full p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      {% if title %}
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
+        {% if subtitle %}
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ subtitle }}</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% include "macros/_flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebar) sidebar.classList.toggle('-translate-x-full');
+      if (backdrop) backdrop.classList.toggle('hidden');
+    }
+
+    function updateThemeBtn() {
+      const btn = document.getElementById('themeBtn');
+      if (!btn) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateThemeBtn();
+    }
+
+    updateThemeBtn();
+  </script>
+</body>
+
+</html>

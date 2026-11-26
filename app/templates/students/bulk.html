@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+  <!-- Instructions & Sample Template Card -->
+  <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Prepare Your CSV File</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+        Download the sample template to ensure your column headers and <code class="text-xs bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">YYYY-MM-DD</code> dates match.
+      </p>
+    </div>
+    <a href="{{ url_for('student.download_sample_csv') }}"
+      class="px-4 py-2 rounded-lg text-sm font-semibold border border-blue-600 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/30 transition shrink-0 text-center">
+      ↓ Download Sample CSV
+    </a>
+  </div>
+
+  <!-- Upload Form Card -->
+  <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    <form method="POST" action="{{ url_for('student.bulk_create_students') }}" enctype="multipart/form-data" class="space-y-5">
+      {{ form.hidden_tag() }}
+
+      <div>
+        {{ form.csv_file.label(class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2") }}
+        {{ form.csv_file(
+            accept=".csv",
+            class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-3"
+        ) }}
+        {% for error in form.csv_file.errors %}
+          <p class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <a href="{{ url_for('student.students_collection') }}"
+          class="text-sm text-gray-600 dark:text-gray-400 hover:underline">
+          ← Back to Students Directory
+        </a>
+        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer") }}
+      </div>
+    </form>
+  </div>
+
+  <!-- Row-Level Error Report (if any rows failed) -->
+  {% if errors %}
+  <div class="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-800 rounded-xl p-5">
+    <h3 class="text-sm font-bold text-red-800 dark:text-red-300 mb-2">
+      Skipped {{ errors | length }} Row(s) Due to Errors:
+    </h3>
+    <ul class="list-disc list-inside space-y-1 text-xs text-red-700 dark:text-red-400">
+      {% for err in errors %}
+        <li>{{ err }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

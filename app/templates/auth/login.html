@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 sm:p-8 shadow-xs">
+  <div class="text-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Welcome back</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Enter your details to access your account</p>
+  </div>
+
+  <form method="POST" class="space-y-4">
+    {{ form.hidden_tag() }}
+
+    <div>
+      {{ form.username.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+      {{ form.username(
+          class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500",
+          placeholder="Enter your username"
+      ) }}
+      {% for error in form.username.errors %}
+        <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div>
+      {{ form.password.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+      {{ form.password(
+          class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500",
+          placeholder="Enter your password"
+      ) }}
+      {% for error in form.password.errors %}
+        <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="flex items-center justify-between text-sm">
+      <label class="inline-flex items-center gap-2 text-gray-700 dark:text-gray-300 cursor-pointer">
+        {{ form.remember_me(class="rounded border-gray-300 text-blue-600 focus:ring-blue-500") }}
+        <span>Remember me</span>
+      </label>
+      <a href="{{ url_for('auth.forgot_password') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
+        Forgot Password?
+      </a>
+    </div>
+
+    <div>
+      {{ form.submit(
+          class="w-full flex justify-center items-center py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition cursor-pointer"
+      ) }}
+    </div>
+  </form>
+
+  <!-- Helper Links -->
+  <div class="mt-5 text-center space-y-2 text-sm text-gray-600 dark:text-gray-400">
+    <p>
+      Don't have an account?
+      <a href="{{ url_for('auth.register') }}" class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+        Register Here
+      </a>
+    </p>
+    <p>
+      Need an activation email?
+      <a href="{{ url_for('auth.resend_verification') }}"
+        class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+        Resend verification link
+      </a>
+    </p>
+  </div>
+
+  <!-- Divider & Social Auth -->
+  <div class="mt-6">
+    <div class="relative">
+      <div class="absolute inset-0 flex items-center">
+        <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+      </div>
+      <div class="relative flex justify-center text-sm">
+        <span class="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">Or continue with</span>
+      </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <button type="button"
+        class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-xs bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition cursor-pointer">
+        Google
+      </button>
+      <button type="button"
+        class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-xs bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition cursor-pointer">
+        GitHub
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}

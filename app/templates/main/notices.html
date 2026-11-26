@@ -1,0 +1,80 @@
+<!-- app/templates/main/notices.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+  {% if current_user.is_authenticated and (current_user.is_admin or current_user.is_teacher) %}
+  <form method="POST" action="{{ url_for('main.notices') }}"
+    class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="text-base font-bold text-gray-900 dark:text-white">Post Campus Announcement</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+        <input type="text" name="title" required placeholder="e.g., Mid-Term Exam Schedule Released"
+          class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+        <select name="category" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+          {% for cat in categories %}
+          <option value="{{ cat.name }}">{{ cat.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Message</label>
+      <textarea name="content" rows="3" required placeholder="Write the announcement details..."
+        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <label class="inline-flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" name="is_pinned" class="rounded border-gray-300 text-blue-600" />
+        Pin to top of noticeboard
+      </label>
+      <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
+        Publish Notice
+      </button>
+    </div>
+  </form>
+  {% endif %}
+
+  <div class="space-y-4">
+    {% for notice in notices %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl border {% if notice.is_pinned %}border-amber-400 dark:border-amber-600{% else %}border-gray-200 dark:border-gray-700{% endif %} p-6 shadow-xs space-y-2">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          {% if notice.is_pinned %}
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">📌 Pinned</span>
+          {% endif %}
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">{{ notice.category.value }}</span>
+          <h3 class="text-base font-bold text-gray-900 dark:text-white">{{ notice.title }}</h3>
+        </div>
+
+        {% if current_user.is_authenticated and (current_user.is_admin or current_user.id == notice.posted_by_id) %}
+        <form action="{{ url_for('main.delete_notice', notice_id=notice.id) }}" method="POST" onsubmit="return confirm('Delete this notice?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="text-xs text-red-500 hover:underline cursor-pointer">Delete</button>
+        </form>
+        {% endif %}
+      </div>
+
+      <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">{{ notice.content }}</p>
+
+      <div class="text-xs text-gray-400 pt-2">
+        Posted by {{ notice.posted_by.username if notice.posted_by else 'Admin' }} on {{ notice.created_at.strftime('%d %b %Y, %I:%M %p') }}
+      </div>
+    </div>
+    {% else %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-sm text-gray-500">
+      No notices published yet.
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

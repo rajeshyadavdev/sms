@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+  <div
+    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Course Assignments</h2>
+    </div>
+
+    {% if assignments %}
+    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+      {% for item in assignments %}
+      {% set sub = submissions_map.get(item.id) %}
+      <div
+        class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">{{ item.course.code }}</span>
+            <h3 class="font-bold text-sm text-gray-900 dark:text-white">{{ item.title }}</h3>
+            {% if sub %}
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full
+                {% if sub.status.name == 'GRADED' %}bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300
+                {% elif sub.status.name == 'LATE' %}bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300
+                {% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300{% endif %}">
+              {{ sub.status.value }}{% if sub.status.name == 'GRADED' %} ({{ sub.marks_awarded }}/{{ item.max_marks
+              }}){% endif %}
+            </span>
+            {% else %}
+            <span
+              class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+              Pending
+            </span>
+            {% endif %}
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400">
+            Due: {{ item.due_date.strftime('%d %b %Y, %I:%M %p') }} • Max Marks: {{ item.max_marks }}
+          </p>
+        </div>
+
+        <a href="{{ url_for('student.submit_assignment', assignment_id=item.id) }}"
+          class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shrink-0 text-center">
+          {{ 'View / Resubmit' if sub else 'Submit Work' }}
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
+      No assignments posted for your enrolled courses yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

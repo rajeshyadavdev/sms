@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div
+    class="bg-white dark:bg-gray-800 rounded-xl shadow-xs border border-gray-200 dark:border-gray-700 overflow-hidden">
+
+    <!-- Current Avatar Preview Header -->
+    <div class="p-6 sm:p-8 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row items-center gap-5">
+      <img id="avatarPreview" src="{{ current_user.avatar_url }}" alt="{{ current_user.username }}"
+        class="w-24 h-24 rounded-full object-cover border-2 border-blue-500 shadow-xs shrink-0" />
+      <div class="text-center sm:text-left min-w-0">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white truncate">{{ current_user.username }}</h2>
+          <span
+            class="px-2.5 py-0.5 text-xs font-bold uppercase rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+            {{ current_user.role.value }}
+          </span>
+        </div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ current_user.email }}</p>
+        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Allowed formats: JPG, PNG, WEBP</p>
+      </div>
+    </div>
+
+    <!-- Upload Form (enctype="multipart/form-data" is required!) -->
+    <form method="POST" action="{{ url_for('auth.get_current_user') }}" enctype="multipart/form-data"
+      class="p-6 sm:p-8 space-y-5">
+      {{ form.hidden_tag() }}
+
+      <div>
+        {{ form.username.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+        {{ form.username(
+        class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white
+        dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+        ) }}
+        {% for error in form.username.errors %}
+        <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        {{ form.avatar.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+        {{ form.avatar(
+        id="avatarInput",
+        accept="image/png,image/jpeg,image/webp",
+        class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg
+        file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100
+        dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300
+        dark:border-gray-600 rounded-lg p-2.5"
+        ) }}
+        {% for error in form.avatar.errors %}
+        <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
+        <a href="{{ url_for('auth.change_password') }}"
+          class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+          Change Password →
+        </a>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- Instant Avatar Preview Script -->
+<script>
+  document.getElementById('avatarInput')?.addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (file) {
+      document.getElementById('avatarPreview').src = URL.createObjectURL(file);
+    }
+  });
+</script>
+{% endblock %}

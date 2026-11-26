@@ -1,0 +1,41 @@
+# Python & Virtual Environment
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite Databases
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Standalone Tailwind CLI Binary (keep compiled output.css tracked!)
+tailwindcss
+tailwindcss-*
+node_modules/
+
+# User-Uploaded Media (keep default.jpg tracked!)
+app/static/uploads/avatars/*
+!app/static/uploads/avatars/default.jpg
+app/static/upload/assignments/*
+!app/static/upload/assignments/.gitkeep
+
+# IDE, OS & Logs
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+  <form method="POST"
+    class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Dept Code</label>
+      <input type="text" name="code" placeholder="CSE" required
+        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Department Name</label>
+      <input type="text" name="name" placeholder="Computer Science" required
+        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Head of Dept</label>
+      <input type="text" name="head_of_dept" placeholder="Dr. A. Sharma"
+        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+    </div>
+    <button type="submit"
+      class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
+      + Add Department
+    </button>
+  </form>
+
+  <div
+    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr
+            class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase text-gray-500">
+            <th class="py-3.5 px-6">Code</th>
+            <th class="py-3.5 px-6">Department</th>
+            <th class="py-3.5 px-6">Head of Department</th>
+            <th class="py-3.5 px-6 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          {% for d in departments %}
+          <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition">
+            <td class="py-3.5 px-6 font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{{ d.code }}</td>
+            <td class="py-3.5 px-6 font-semibold text-gray-900 dark:text-white">{{ d.name }}</td>
+            <td class="py-3.5 px-6 text-gray-600 dark:text-gray-300">{{ d.head_of_dept or '—' }}</td>
+            <td class="py-3.5 px-6 text-right">
+              <form action="{{ url_for('admin.delete_department', dept_id=d.id) }}" method="POST"
+                onsubmit="return confirm('Delete {{ d.code }} — {{ d.name }}?');" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                  class="px-2.5 py-1 rounded text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 cursor-pointer">
+                  Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="p-6 text-center text-gray-500">No departments created yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
