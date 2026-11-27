@@ -11,9 +11,7 @@ def _normalize_db_url(url: str | None) -> str | None:
     if not url:
         return None
     if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql+psycopg://", 1)
-    if url.startswith("postgresql://") and "+psycopg" not in url:
-        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+        return url.replace("postgres://", "postgresql://", 1)
     return url
 
 
@@ -37,9 +35,10 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = _normalize_db_url(
-        os.environ.get("DATABASE_URL")
-    ) or f"sqlite:///{BASE_DIR / 'instance' / 'dev.db'}"
+    SQLALCHEMY_DATABASE_URI = (
+        _normalize_db_url(os.environ.get("DATABASE_URL"))
+        or f"sqlite:///{BASE_DIR / 'instance' / 'dev.db'}"
+    )
 
 
 class TestingConfig(Config):
@@ -50,9 +49,10 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = _normalize_db_url(
-        os.environ.get("DATABASE_URL")
-    ) or f"sqlite:///{BASE_DIR / 'instance' / 'prod.db'}"
+    SQLALCHEMY_DATABASE_URI = (
+        _normalize_db_url(os.environ.get("DATABASE_URL"))
+        or f"sqlite:///{BASE_DIR / 'instance' / 'prod.db'}"
+    )
 
 
 config = {
