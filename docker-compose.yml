@@ -1,3 +1,4 @@
+
 services:
   web:
     build: .
@@ -6,9 +7,9 @@ services:
     env_file:
       - .env
     environment:
-      FLASK_ENV: ${FLASK_ENV:-production}
+      FLASK_ENV: development
       SECRET_KEY: ${SECRET_KEY:-change-this-in-production}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://eduflow:eduflow@db:5432/eduflow}
+      DATABASE_URL: postgresql+psycopg2://eduflow:eduflow@db:5432/eduflow
     volumes:
       - upload_data:/app/app/static/upload
     depends_on:
