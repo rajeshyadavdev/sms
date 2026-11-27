@@ -40,3 +40,8 @@ app/static/upload/assignments/*
 .DS_Store
 Thumbs.db
 *.log
+
+# Additional plural uploads folder used by Config.UPLOAD_FOLDER
+app/static/uploads/avatars/*
+!app/static/uploads/avatars/default.jpg
+!app/static/uploads/avatars/.gitkeep
