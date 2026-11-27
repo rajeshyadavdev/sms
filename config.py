@@ -4,6 +4,17 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 os.makedirs(BASE_DIR / "instance", exist_ok=True)
 os.makedirs(BASE_DIR / "app" / "static" / "uploads" / "avatars", exist_ok=True)
+os.makedirs(BASE_DIR / "app" / "static" / "upload" / "assignments", exist_ok=True)
+
+
+def _normalize_db_url(url: str | None) -> str | None:
+    if not url:
+        return None
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+psycopg://", 1)
+    if url.startswith("postgresql://") and "+psycopg" not in url:
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return url
 
 
 class Config:
@@ -11,10 +22,10 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5MB max upload
     UPLOAD_FOLDER = BASE_DIR / "app" / "static" / "uploads" / "avatars"
-    
+
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL")
-    
-    # Mail 
+
+    # Mail
     MAIL_SERVER = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
     MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))
     MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "true").lower() in ["true", "1", "t"]
@@ -26,9 +37,9 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL", f"sqlite:///{BASE_DIR / 'instance' / 'dev.db'}"
-    )
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(
+        os.environ.get("DATABASE_URL")
+    ) or f"sqlite:///{BASE_DIR / 'instance' / 'dev.db'}"
 
 
 class TestingConfig(Config):
@@ -39,7 +50,9 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(
+        os.environ.get("DATABASE_URL")
+    ) or f"sqlite:///{BASE_DIR / 'instance' / 'prod.db'}"
 
 
 config = {

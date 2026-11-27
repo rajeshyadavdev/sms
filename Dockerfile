@@ -11,8 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p instance app/static/upload/avatars app/static/upload/assignments
+RUN mkdir -p instance app/static/uploads/avatars app/static/upload/assignments
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "flask db upgrade && gunicorn -w 4 -b 0.0.0.0:8000 'app:create_app()'"]
+CMD ["sh", "-c", "flask db upgrade && gunicorn -w 2 -b 0.0.0.0:${PORT:-8000} run:app"]
