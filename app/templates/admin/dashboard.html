@@ -1,77 +1,166 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="space-y-6">
 
   <!-- KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
-      <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Enrolled Students</div>
-      <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{{ stats.students }}</div>
-      <a href="{{ url_for('student.students_collection') }}" class="text-xs text-blue-600 dark:text-blue-400 hover:underline mt-1 inline-block">View Directory →</a>
+    <div
+      class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-start justify-between">
+      <div>
+        <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Enrolled Students</div>
+        <div class="mt-1.5 text-2xl font-bold text-gray-900 dark:text-white">{{ stats.students }}</div>
+        <a href="{{ url_for('student.students_collection') }}"
+          class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline mt-2 inline-block">
+          View Directory →
+        </a>
+      </div>
+      <span class="p-2.5 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 text-lg">🎓</span>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
-      <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Faculty & Courses</div>
-      <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{{ stats.teachers }} <span class="text-sm font-normal text-gray-400">/ {{ stats.courses }} courses</span></div>
-      <a href="{{ url_for('admin.manage_users', role='TEACHER') }}" class="text-xs text-blue-600 dark:text-blue-400 hover:underline mt-1 inline-block">Manage Faculty →</a>
+    <div
+      class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-start justify-between">
+      <div>
+        <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Faculty &amp; Courses</div>
+        <div class="mt-1.5 text-2xl font-bold text-gray-900 dark:text-white">
+          {{ stats.teachers }} <span class="text-sm font-normal text-gray-400">/ {{ stats.courses }} courses</span>
+        </div>
+        <a href="{{ url_for('admin.manage_users', role='TEACHER') }}"
+          class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline mt-2 inline-block">
+          Manage Faculty →
+        </a>
+      </div>
+      <span
+        class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 text-lg">🏛️</span>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
-      <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Fees Collected</div>
-      <div class="mt-1 text-2xl font-bold text-green-600 dark:text-green-400">₹{{ "{:,.0f}".format(stats.total_collected) }}</div>
-      <div class="text-xs text-red-500 mt-1">₹{{ "{:,.0f}".format(stats.pending_fees) }} pending</div>
+    <div
+      class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-start justify-between">
+      <div>
+        <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Fees Collected</div>
+        <div class="mt-1.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          ₹{{ "{:,.0f}".format(stats.total_collected) }}
+        </div>
+        <div class="text-xs font-medium text-rose-500 dark:text-rose-400 mt-2">
+          ₹{{ "{:,.0f}".format(stats.pending_fees) }} pending dues
+        </div>
+      </div>
+      <span
+        class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400 text-lg">💳</span>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
-      <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Pending Approvals</div>
-      <div class="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.pending_leaves_count + stats.pending_users }}</div>
-      <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ stats.pending_leaves_count }} leaves • {{ stats.pending_users }} unverified users</div>
+    <div
+      class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs flex items-start justify-between">
+      <div>
+        <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Pending Approvals</div>
+        <div class="mt-1.5 text-2xl font-bold text-amber-600 dark:text-amber-400">
+          {{ stats.pending_leaves_count + stats.pending_users }}
+        </div>
+        <a href="{{ url_for('admin.manage_users') }}"
+          class="text-xs text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 mt-2 inline-block">
+          {{ stats.pending_leaves_count }} leaves • {{ stats.pending_users }} unverified →
+        </a>
+      </div>
+      <span
+        class="p-2.5 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 text-lg">⏳</span>
     </div>
   </div>
 
   <!-- Pending Student Leave Requests -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-      <h2 class="text-base font-bold text-gray-900 dark:text-white">Pending Student Leave Requests ({{ pending_leaves | length }})</h2>
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">
+        Pending Student Leave Requests ({{ pending_leaves | length }})
+      </h2>
+      {% if pending_leaves %}
+      <span
+        class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+        Action Required
+      </span>
+      {% endif %}
     </div>
 
     {% if pending_leaves %}
-    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+    <div class="divide-y divide-gray-200 dark:divide-gray-800">
       {% for leave in pending_leaves %}
-      <div class="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="font-bold text-sm text-gray-900 dark:text-white">
-            {{ leave.student.full_name }}
-            <span class="font-mono text-xs font-normal text-gray-500">({{ leave.student.roll_number }})</span>
-            <span class="ml-2 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 capitalize">
+      <div
+        class="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-gray-50/60 dark:hover:bg-gray-800/30 transition">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2 font-bold text-sm text-gray-900 dark:text-white">
+            <span>{{ leave.student.full_name }}</span>
+            <span class="font-mono text-xs font-normal text-gray-500 dark:text-gray-400">({{ leave.student.roll_number
+              }})</span>
+            <span
+              class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 capitalize">
               {{ leave.leave_type.value | lower }} • {{ leave.total_days }} day(s)
             </span>
           </div>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
             {{ leave.start_date.strftime('%d %b %Y') }} → {{ leave.end_date.strftime('%d %b %Y') }}
           </p>
           <p class="text-sm text-gray-700 dark:text-gray-300">{{ leave.reason }}</p>
         </div>
 
-        <form method="POST" action="{{ url_for('admin.review_leave_request', leave_id=leave.id) }}" class="flex flex-wrap items-center gap-2 shrink-0">
+        <form method="POST" action="{{ url_for('admin.review_leave_request', leave_id=leave.id) }}"
+          class="flex flex-wrap items-center gap-2 shrink-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="text" name="admin_remarks" placeholder="Optional remarks..."
-            class="px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+            class="px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button type="submit" name="decision" value="APPROVED"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-green-600 text-white hover:bg-green-700 transition cursor-pointer">
-            Approve
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+            ✓ Approve
           </button>
           <button type="submit" name="decision" value="REJECTED"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-700 transition cursor-pointer">
-            Reject
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">
+            ✕ Reject
           </button>
         </form>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="p-6 text-sm text-gray-500 dark:text-gray-400">No pending leave requests right now.</div>
+    <div class="p-8 text-center">
+      <p class="text-sm font-medium text-gray-600 dark:text-gray-300">No pending leave requests right now.</p>
+      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">All student leave applications have been reviewed.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Audit Activity -->
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Recent System Activity</h2>
+      <a href="{{ url_for('admin.audit_logs') }}"
+        class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+        Full Audit Log →
+      </a>
+    </div>
+
+    {% if recent_logs %}
+    <div class="divide-y divide-gray-200 dark:divide-gray-800">
+      {% for log in recent_logs %}
+      <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-gray-900 dark:text-white">{{ log.actor.username if log.actor else 'System'
+            }}</span>
+          <span
+            class="px-2 py-0.5 font-mono text-[11px] font-bold rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+            {{ log.action }}
+          </span>
+          <span class="text-gray-600 dark:text-gray-400">
+            {{ log.target or '' }}{% if log.details %} — {{ log.details }}{% endif %}
+          </span>
+        </div>
+        <span class="font-mono text-[11px] text-gray-400 dark:text-gray-500 shrink-0">
+          {{ log.created_at.strftime('%d %b, %H:%M') }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-6 text-center text-xs text-gray-500 dark:text-gray-400">No administrative actions logged yet.</div>
     {% endif %}
   </div>
 

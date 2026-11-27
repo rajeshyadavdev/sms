@@ -1,50 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ title or "EduFlow" }}{% endblock %}</title>
+  <meta name="color-scheme" content="light dark" />
+  <title>{% block title %}{{ title or "EduFlow" }} — EduFlow Campus{% endblock %}</title>
 
-  <!-- 1. Apply saved theme BEFORE page renders (prevents white flash) -->
+  <!-- 1. Apply saved or system theme BEFORE page renders (prevents white flash) -->
   <script>
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
+    (function () {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
   </script>
-  
 
   <!-- 2. Compiled Production Tailwind CSS -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
-
-  <script>
-    tailwind.config = {
-      darkMode: ['selector', '[data-theme="dark"]']
-    }
-  </script>
-
+  {% block head_extra %}{% endblock %}
 </head>
 
-<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 antialiased">
+<body
+  class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 antialiased selection:bg-blue-600 selection:text-white">
   <!-- Responsive Sidebar -->
   {% include "macros/_sidebar.html" %}
 
-  <!-- Main Content Wrapper (offset by w-64 on large screens) -->
-  <div class="lg:pl-64 flex flex-col min-h-screen w-full">
+  <!-- Main Content Wrapper (offset by w-64 on large screens; resets on print) -->
+  <div class="lg:pl-64 print:pl-0 flex flex-col min-h-screen w-full transition-all duration-200">
     {% include "macros/_header.html" %}
 
-    <main class="flex-1 w-full p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+    <main class="flex-1 w-full p-4 sm:p-6 lg:p-8 print:p-0 max-w-7xl mx-auto">
       {% if title %}
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
-        {% if subtitle %}
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ subtitle }}</p>
-        {% endif %}
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          {% if badge %}
+          <span
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 mb-1.5">
+            {{ badge }}
+          </span>
+          {% endif %}
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            {{ title }}
+          </h1>
+          {% if subtitle %}
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ subtitle }}</p>
+          {% endif %}
+        </div>
+        {% block page_actions %}{% endblock %}
       </div>
       {% endif %}
 
       {% include "macros/_flash.html" %}
       {% block content %}{% endblock %}
     </main>
+
+    <footer
+      class="mt-auto border-t border-gray-200 dark:border-gray-800 py-4 px-6 text-center text-xs text-gray-500 dark:text-gray-400 print:hidden">
+      EduFlow Campus Management System
+    </footer>
   </div>
 
   <script>
@@ -54,6 +69,17 @@
       if (sidebar) sidebar.classList.toggle('-translate-x-full');
       if (backdrop) backdrop.classList.toggle('hidden');
     }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+          sidebar.classList.add('-translate-x-full');
+          if (backdrop) backdrop.classList.add('hidden');
+        }
+      }
+    });
 
     function updateThemeBtn() {
       const btn = document.getElementById('themeBtn');
@@ -72,6 +98,7 @@
 
     updateThemeBtn();
   </script>
+  {% block scripts %}{% endblock %}
 </body>
 
 </html>

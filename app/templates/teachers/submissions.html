@@ -3,41 +3,64 @@
 {% block content %}
 <div class="max-w-5xl mx-auto space-y-6">
 
-  <a href="{{ url_for('teacher.course_assignments', course_id=course.id) }}"
-    class="inline-block text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
-    ← Back to {{ course.code }} Assignments
-  </a>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="{{ url_for('teacher.course_assignments', course_id=course.id) }}"
+      class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+      ← Back to {{ course.code }} Assignments
+    </a>
+    <span class="text-xs text-gray-500 dark:text-gray-400">
+      Due: <strong class="text-gray-800 dark:text-gray-200">{{ assignment.due_date.strftime('%d %b %Y, %I:%M %p')
+        }}</strong>
+    </span>
+  </div>
 
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-      <h2 class="text-base font-bold text-gray-900 dark:text-white">
-        Student Submissions ({{ submissions | length }})
-      </h2>
-      <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Max Marks: {{ assignment.max_marks }}</span>
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div
+      class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base font-bold text-gray-900 dark:text-white">
+          Student Submissions ({{ submissions | length }})
+        </h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ assignment.title }}</p>
+      </div>
+      <span
+        class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+        Max Marks: {{ assignment.max_marks }}
+      </span>
     </div>
 
     {% if submissions %}
-    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+    <div class="divide-y divide-gray-200 dark:divide-gray-800">
       {% for sub in submissions %}
-      <div class="p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-bold text-sm text-gray-900 dark:text-white">{{ sub.student.full_name }}</span>
-            <span class="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400">({{ sub.student.roll_number }})</span>
+      <div class="p-6 space-y-4 hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="{{ sub.student.user.avatar_url }}" alt="{{ sub.student.full_name }}"
+              class="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-700 shrink-0" />
+            <div>
+              <span class="font-bold text-sm text-gray-900 dark:text-white">{{ sub.student.full_name }}</span>
+              <span class="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400">({{ sub.student.roll_number
+                }})</span>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-gray-400">{{ sub.submitted_at.strftime('%d %b %Y, %I:%M %p') }}</span>
-            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full
-              {% if sub.status.name == 'GRADED' %}bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300
+
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs text-gray-400 dark:text-gray-500">{{ sub.submitted_at.strftime('%d %b %Y, %I:%M %p')
+              }}</span>
+            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full
+              {% if sub.status.name == 'GRADED' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300
               {% elif sub.status.name == 'LATE' %}bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300
               {% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300{% endif %}">
-              {{ sub.status.value }}
+              {{ sub.status.value }}{% if sub.status.name == 'GRADED' and sub.marks_awarded is not none %} ({{
+              sub.marks_awarded }}/{{ assignment.max_marks }}){% endif %}
             </span>
           </div>
         </div>
 
         {% if sub.submission_text %}
-        <div class="p-3.5 rounded-lg bg-gray-50 dark:bg-gray-900/50 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
+        <div
+          class="p-4 rounded-xl bg-gray-50 dark:bg-gray-950/50 border border-gray-200/70 dark:border-gray-800 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
           {{ sub.submission_text }}
         </div>
         {% endif %}
@@ -45,7 +68,7 @@
         {% if sub.file_path %}
         <div>
           <a href="{{ url_for('static', filename='upload/assignments/' + sub.file_path) }}" target="_blank"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 transition">
             📎 Download / View Attached File
           </a>
         </div>
@@ -58,21 +81,23 @@
           <input type="number" step="0.5" min="0" max="{{ assignment.max_marks }}" name="marks_awarded"
             value="{{ sub.marks_awarded if sub.marks_awarded is not none else '' }}"
             placeholder="Marks / {{ assignment.max_marks }}" required
-            class="w-full sm:w-40 px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+            class="w-full sm:w-40 px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <input type="text" name="teacher_feedback" value="{{ sub.teacher_feedback or '' }}"
             placeholder="Feedback for student..."
-            class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+            class="flex-1 px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button type="submit"
             class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer shrink-0">
-            Save Grade
+            {{ 'Update Grade' if sub.status.name == 'GRADED' else 'Save Grade' }}
           </button>
         </form>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      No student submissions received yet.
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No student submissions received yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Student responses and uploaded attachments will appear
+        here for grading.</p>
     </div>
     {% endif %}
   </div>

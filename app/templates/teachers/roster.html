@@ -3,55 +3,74 @@
 {% block content %}
 <div class="max-w-5xl mx-auto space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <a href="{{ url_for('teacher.get_my_courses') }}" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
-      ← Back to Courses
+    <a href="{{ url_for('teacher.get_my_courses') }}"
+      class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+      ← Back to My Courses
     </a>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <a href="{{ url_for('teacher.bulk_course_attendance', course_id=course.id) }}"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-green-600 text-white hover:bg-green-700 transition">
-        Take Attendance
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+        📋 Take Attendance
       </a>
       <a href="{{ url_for('teacher.course_assignments', course_id=course.id) }}"
         class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
-        Assignments
+        📝 Assignments
       </a>
     </div>
   </div>
 
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-      <h2 class="text-base font-bold text-gray-900 dark:text-white">Enrolled Students ({{ enrollments | length }})</h2>
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">
+        {{ course.code }} — Enrolled Students ({{ enrollments | length }})
+      </h2>
+      <span class="text-xs text-gray-500 dark:text-gray-400">{{ course.credits }} Credits</span>
     </div>
 
     {% if enrollments %}
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-sm">
         <thead>
-          <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <tr
+            class="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/60 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             <th class="py-3.5 px-6">Roll No</th>
             <th class="py-3.5 px-6">Student</th>
             <th class="py-3.5 px-6">Class</th>
             <th class="py-3.5 px-6 text-right">Quick Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
           {% for enr in enrollments %}
-          <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition">
-            <td class="py-3.5 px-6 font-mono text-xs text-gray-700 dark:text-gray-300">{{ enr.student.roll_number }}</td>
+          <tr class="hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+            <td class="py-3.5 px-6 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 font-mono text-xs font-bold rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                {{ enr.student.roll_number }}
+              </span>
+            </td>
             <td class="py-3.5 px-6">
-              <div class="font-semibold text-gray-900 dark:text-white">{{ enr.student.full_name }}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">{{ enr.student.user.email }}</div>
+              <div class="flex items-center gap-3">
+                <img src="{{ enr.student.user.avatar_url }}" alt="{{ enr.student.full_name }}"
+                  class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-gray-700 shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-semibold text-gray-900 dark:text-white truncate">{{ enr.student.full_name }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ enr.student.user.email }}</div>
+                </div>
+              </div>
             </td>
-            <td class="py-3.5 px-6 text-gray-700 dark:text-gray-300">
-              {{ enr.student.grade_level }}{% if enr.student.section %} ({{ enr.student.section }}){% endif %}
+            <td class="py-3.5 px-6 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+              {{ enr.student.grade_level }}{% if enr.student.section %} (Sec {{ enr.student.section }}){% endif %}
             </td>
-            <td class="py-3.5 px-6 text-right space-x-2">
+            <td class="py-3.5 px-6 text-right whitespace-nowrap space-x-1.5">
+              <a href="{{ url_for('student.student_attendance', student_id=enr.student.id) }}"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 transition">
+                Attendance
+              </a>
               <a href="{{ url_for('student.student_grades', student_id=enr.student.id) }}"
-                class="px-2.5 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 hover:underline">
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:text-indigo-300 transition">
                 Enter Marks
               </a>
               <a href="{{ url_for('student.get_student', student_id=enr.student.id) }}"
-                class="px-2.5 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:underline">
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition">
                 Profile
               </a>
             </td>
@@ -61,8 +80,9 @@
       </table>
     </div>
     {% else %}
-    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      No students enrolled in this course yet.
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No students enrolled yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Students enrolled in {{ course.code }} will appear on this roster.</p>
     </div>
     {% endif %}
   </div>

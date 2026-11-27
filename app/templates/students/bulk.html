@@ -4,58 +4,108 @@
 <div class="max-w-3xl mx-auto space-y-6">
 
   <!-- Instructions & Sample Template Card -->
-  <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <h2 class="text-base font-bold text-gray-900 dark:text-white">Prepare Your CSV File</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-        Download the sample template to ensure your column headers and <code class="text-xs bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">YYYY-MM-DD</code> dates match.
-      </p>
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-gray-900 dark:text-white">Prepare Your CSV File</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          Download the sample template to ensure your column headers and
+          <code class="text-xs font-mono bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">YYYY-MM-DD</code> dates
+          match.
+        </p>
+      </div>
+      <a href="{{ url_for('student.download_sample_csv') }}"
+        class="px-4 py-2 rounded-lg text-sm font-semibold border border-blue-600 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/30 transition shrink-0 text-center">
+        ↓ Download Sample CSV
+      </a>
     </div>
-    <a href="{{ url_for('student.download_sample_csv') }}"
-      class="px-4 py-2 rounded-lg text-sm font-semibold border border-blue-600 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/30 transition shrink-0 text-center">
-      ↓ Download Sample CSV
-    </a>
+
+    <div class="pt-3 border-t border-gray-100 dark:border-gray-800">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+        Required Columns
+      </div>
+      <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+        {% for col in ['username', 'email', 'roll_number', 'admission_number', 'grade_level', 'first_name', 'last_name',
+        'date_of_birth', 'gender', 'guardian_name', 'guardian_phone'] %}
+        <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">{{ col }}</span>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 
   <!-- Upload Form Card -->
-  <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
-    <form method="POST" action="{{ url_for('student.bulk_create_students') }}" enctype="multipart/form-data" class="space-y-5">
+  <div class="bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
+    <form method="POST" action="{{ url_for('student.bulk_create_students') }}" enctype="multipart/form-data"
+      class="space-y-5">
       {{ form.hidden_tag() }}
 
       <div>
         {{ form.csv_file.label(class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2") }}
         {{ form.csv_file(
-            accept=".csv",
-            class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-3"
+        id="csvFileInput",
+        accept=".csv",
+        class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg
+        file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100
+        dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300
+        dark:border-gray-700 rounded-lg p-3"
         ) }}
+        <p id="csvFileName" class="mt-1.5 text-xs text-gray-500 dark:text-gray-400 hidden"></p>
         {% for error in form.csv_file.errors %}
-          <p class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ error }}</p>
+        <p class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ error }}</p>
         {% endfor %}
       </div>
 
-      <div class="flex items-center justify-between pt-2">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
         <a href="{{ url_for('student.students_collection') }}"
-          class="text-sm text-gray-600 dark:text-gray-400 hover:underline">
+          class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline">
           ← Back to Students Directory
         </a>
-        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer") }}
+        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
       </div>
     </form>
   </div>
 
+  <!-- Import Summary Banner -->
+  {% if created_count and created_count > 0 %}
+  <div
+    class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl p-4 flex items-center justify-between gap-3">
+    <span class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+      ✓ Imported {{ created_count }} student account{{ 's' if created_count != 1 else '' }} successfully.
+    </span>
+    <a href="{{ url_for('student.students_collection') }}"
+      class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline shrink-0">
+      View Directory →
+    </a>
+  </div>
+  {% endif %}
+
   <!-- Row-Level Error Report (if any rows failed) -->
   {% if errors %}
-  <div class="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-800 rounded-xl p-5">
-    <h3 class="text-sm font-bold text-red-800 dark:text-red-300 mb-2">
+  <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 rounded-xl p-5">
+    <h3 class="text-sm font-bold text-rose-800 dark:text-rose-300 mb-2">
       Skipped {{ errors | length }} Row(s) Due to Errors:
     </h3>
-    <ul class="list-disc list-inside space-y-1 text-xs text-red-700 dark:text-red-400">
+    <ul class="list-disc list-inside space-y-1 text-xs text-rose-700 dark:text-rose-400">
       {% for err in errors %}
-        <li>{{ err }}</li>
+      <li>{{ err }}</li>
       {% endfor %}
     </ul>
   </div>
   {% endif %}
 
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('csvFileInput')?.addEventListener('change', function (e) {
+    const label = document.getElementById('csvFileName');
+    const file = e.target.files;
+    if (file && label) {
+      label.textContent = 'Selected file: ' + file.name;
+      label.classList.remove('hidden');
+    }
+  });
+</script>
 {% endblock %}

@@ -1,20 +1,20 @@
 <!-- Mobile Backdrop Overlay (closes sidebar when tapping outside) -->
 <div id="sidebar-backdrop" onclick="toggleSidebar()"
-  class="fixed inset-0 z-30 bg-gray-900/50 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+  class="fixed inset-0 z-30 bg-gray-900/50 backdrop-blur-xs hidden lg:hidden transition-opacity print:hidden"></div>
 
 <!-- Sidebar -->
 <aside id="sidebar"
-  class="fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+  class="fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out print:hidden">
 
   <!-- Brand Header -->
   <div class="h-16 flex items-center justify-between px-5 border-b border-gray-200 dark:border-gray-800 shrink-0">
-    <a href="{{ url_for('main.home') }}" class="flex items-center gap-3">
+    <a href="{{ url_for('main.home') }}" class="flex items-center gap-3 group">
       <span
-        class="w-9 h-9 rounded-lg bg-blue-600 text-white font-bold text-lg flex items-center justify-center shadow-xs">
+        class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-lg flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
         E
       </span>
       <div class="leading-tight">
-        <div class="font-bold text-gray-900 dark:text-white text-base">EduFlow</div>
+        <div class="font-bold text-gray-900 dark:text-white text-base tracking-tight">EduFlow</div>
         <div class="text-[10px] font-semibold tracking-wider text-gray-500 dark:text-gray-400 uppercase">
           Campus Portal
         </div>
@@ -23,7 +23,7 @@
 
     <!-- Mobile Close Button -->
     <button type="button" onclick="toggleSidebar()" aria-label="Close sidebar"
-      class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
+      class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 cursor-pointer">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
       </svg>
@@ -34,27 +34,28 @@
   <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
     {# 1. General Links #}
     {% set general_links = [
-    ("Overview", url_for("main.home")),
-    ("Course Catalog", url_for("main.course_catalog")),
-    ("Notices", url_for("main.notices"))
+    ("Overview", url_for("main.home"), 0),
+    ("Course Catalog", url_for("main.course_catalog"), 0),
+    ("Notices", url_for("main.notices"), 0)
     ] %}
     {% if current_user.is_authenticated %}
-    {% set _ = general_links.append(("Notifications", url_for("main.notifications"))) %}
+    {% set _ = general_links.append(("Notifications", url_for("main.notifications"), unread_notifications_count or 0))
+    %}
     {% endif %}
 
     {# 2. Faculty / Teacher Links (Dynamic per assigned course) #}
     {% set teacher_links = [] %}
     {% if current_user.is_authenticated and (current_user.is_teacher or current_user.is_admin) %}
     {% if current_user.teacher_profile %}
-    {% set _ = teacher_links.append(("Teacher Profile", url_for("teacher.get_my_profile"))) %}
+    {% set _ = teacher_links.append(("Teacher Profile", url_for("teacher.get_my_profile"), 0)) %}
     {% endif %}
-    {% set _ = teacher_links.append(("Assigned Courses", url_for("teacher.get_my_courses"))) %}
+    {% set _ = teacher_links.append(("Assigned Courses", url_for("teacher.get_my_courses"), 0)) %}
     {% if current_user.teacher_profile %}
     {% for c in current_user.teacher_profile.courses %}
     {% set _ = teacher_links.extend([
-    (c.code ~ " Roster", url_for("teacher.course_roster", course_id=c.id)),
-    (c.code ~ " Attendance", url_for("teacher.bulk_course_attendance", course_id=c.id)),
-    (c.code ~ " Assignments", url_for("teacher.course_assignments", course_id=c.id))
+    (c.code ~ " · Roster", url_for("teacher.course_roster", course_id=c.id), 0),
+    (c.code ~ " · Attendance", url_for("teacher.bulk_course_attendance", course_id=c.id), 0),
+    (c.code ~ " · Assignments", url_for("teacher.course_assignments", course_id=c.id), 0)
     ]) %}
     {% endfor %}
     {% endif %}
@@ -64,24 +65,24 @@
     {% set student_links = [] %}
     {% if current_user.is_authenticated %}
     {% if current_user.is_admin or current_user.is_teacher %}
-    {% set _ = student_links.append(("All Students", url_for("student.students_collection"))) %}
+    {% set _ = student_links.append(("All Students", url_for("student.students_collection"), 0)) %}
     {% if current_user.is_admin %}
-    {% set _ = student_links.append(("Bulk Import (CSV)", url_for("student.bulk_create_students"))) %}
+    {% set _ = student_links.append(("Bulk Import (CSV)", url_for("student.bulk_create_students"), 0)) %}
     {% endif %}
     {% endif %}
     {% if current_user.is_student and current_user.student_profile %}
     {% set sid = current_user.student_profile.id %}
     {% set _ = student_links.extend([
-    ("My Student Profile", url_for("student.get_my_profile")),
-    ("Guardian Info", url_for("student.manage_student_guardians", student_id=sid)),
-    ("My Courses", url_for("student.student_courses", student_id=sid)),
-    ("My Timetable", url_for("student.get_my_timetable")),
-    ("My Assignments", url_for("student.get_my_assignments")),
-    ("My Attendance", url_for("student.student_attendance", student_id=sid)),
-    ("My Grades", url_for("student.student_grades", student_id=sid)),
-    ("My Transcript", url_for("student.get_student_transcript", student_id=sid)),
-    ("My Fees", url_for("student.get_student_fees", student_id=sid)),
-    ("My Leave Requests", url_for("student.manage_my_leave_requests"))
+    ("My Student Profile", url_for("student.get_my_profile"), 0),
+    ("Guardian Info", url_for("student.manage_student_guardians", student_id=sid), 0),
+    ("My Courses", url_for("student.student_courses", student_id=sid), 0),
+    ("My Timetable", url_for("student.get_my_timetable"), 0),
+    ("My Assignments", url_for("student.get_my_assignments"), 0),
+    ("My Attendance", url_for("student.student_attendance", student_id=sid), 0),
+    ("My Grades", url_for("student.student_grades", student_id=sid), 0),
+    ("My Transcript", url_for("student.get_student_transcript", student_id=sid), 0),
+    ("My Fees", url_for("student.get_student_fees", student_id=sid), 0),
+    ("My Leave Requests", url_for("student.manage_my_leave_requests"), 0)
     ]) %}
     {% endif %}
     {% endif %}
@@ -89,11 +90,11 @@
     {% set nav_sections = [
     ("General", True, general_links),
     ("Administration", current_user.is_authenticated and current_user.is_admin, [
-    ("Admin Dashboard", url_for("admin.dashboard_stats")),
-    ("Manage Users", url_for("admin.manage_users")),
-    ("Departments", url_for("admin.manage_departments")),
-    ("Fee Structures", url_for("admin.manage_fee_structures")),
-    ("Audit Logs", url_for("admin.audit_logs"))
+    ("Admin Dashboard", url_for("admin.dashboard_stats"), 0),
+    ("Manage Users", url_for("admin.manage_users"), 0),
+    ("Departments", url_for("admin.manage_departments"), 0),
+    ("Fee Structures", url_for("admin.manage_fee_structures"), 0),
+    ("Audit Logs", url_for("admin.audit_logs"), 0)
     ]),
     ("Faculty / Teacher", teacher_links | length > 0, teacher_links),
     ("Student Portal", student_links | length > 0, student_links)
@@ -106,15 +107,20 @@
         {{ section_name }}
       </div>
       <div class="space-y-1">
-        {% for label, url in links %}
+        {% for label, url, pill_count in links %}
         {% set is_active = request.path == url %}
-        <a href="{{ url }}" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors
-                {% if is_active %}
-                  bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300
-                {% else %}
-                  text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white
-                {% endif %}">
-          {{ label }}
+        <a href="{{ url }}" class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors
+              {% if is_active %}
+                bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 font-semibold
+              {% else %}
+                text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white
+              {% endif %}">
+          <span class="truncate">{{ label }}</span>
+          {% if pill_count > 0 %}
+          <span
+            class="ml-2 inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-600 text-white">
+            {{ pill_count if pill_count < 100 else '99+' }} </span>
+              {% endif %}
         </a>
         {% endfor %}
       </div>
@@ -124,7 +130,7 @@
   </nav>
 
   <!-- Sticky Bottom Account Footer -->
-  <div class="p-3 border-t border-gray-200 dark:border-gray-800 shrink-0">
+  <div class="p-3 border-t border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/60 shrink-0">
     {% if current_user.is_authenticated %}
     {% if current_user.is_student and current_user.student_profile %}
     {% set profile_url = url_for('student.get_my_profile') %}
@@ -134,12 +140,14 @@
     {% set profile_url = url_for('auth.get_current_user') %}
     {% endif %}
 
-    <div class="flex items-center justify-between gap-2 px-2 py-1.5">
-      <a href="{{ profile_url }}" class="flex items-center gap-2.5 min-w-0 group">
+    <div
+      class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/70 transition">
+      <a href="{{ profile_url }}" class="flex items-center gap-2.5 min-w-0 group flex-1">
         <img src="{{ current_user.avatar_url }}" alt="{{ current_user.username }}"
           class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-gray-700 shrink-0" />
         <div class="min-w-0">
-          <div class="text-sm font-semibold text-gray-900 dark:text-white truncate group-hover:text-blue-600">
+          <div
+            class="text-sm font-semibold text-gray-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">
             {{ current_user.username }}
           </div>
           <div class="text-[11px] text-gray-500 dark:text-gray-400 capitalize">
@@ -148,10 +156,10 @@
         </div>
       </a>
 
-      <!-- Logout Link (Matches auth.logout GET /logout) -->
+      <!-- Logout Form (POST /logout with CSRF token) -->
       <form action="{{ url_for('auth.logout') }}" method="POST" class="shrink-0">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" title="Logout"
+        <button type="submit" title="Sign out" aria-label="Sign out"
           class="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -162,7 +170,7 @@
     </div>
     {% else %}
     <a href="{{ url_for('auth.login') }}"
-      class="w-full flex justify-center items-center py-2 px-4 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+      class="w-full flex justify-center items-center py-2 px-4 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition">
       Sign In
     </a>
     {% endif %}

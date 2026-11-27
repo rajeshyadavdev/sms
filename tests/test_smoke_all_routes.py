@@ -1,10 +1,9 @@
 import io
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from app.course.models import Course
-from app.main.models import Notification
 from app.student.models import Assignment, AttendanceRecord, Student
 
 
@@ -77,7 +76,7 @@ def test_bulk_csv_import_and_teacher_attendance_grading(client, auth, app):
         follow_redirects=True,
     )
     assert res.status_code == 200
-    assert b"Successfully enrolled 1 student" in res.data
+    assert b"Successfully imported 1 student(s)!" in res.data
     auth.logout()
 
     with app.app_context():
@@ -91,7 +90,7 @@ def test_bulk_csv_import_and_teacher_attendance_grading(client, auth, app):
     auth.logout()
 
     auth.login("teacher_test", "teacher123")
-    due = (datetime.now(timezone.utc) + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")
+    due = (datetime.now(UTC) + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")
     client.post(
         f"/teachers/courses/{cid}/assignments",
         data={"title": "Quiz 1", "due_date": due, "max_marks": 20},

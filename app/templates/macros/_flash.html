@@ -1,25 +1,37 @@
 {% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    {% for category, msg in messages %}
-      {% set styles = {
-        'success': 'bg-green-50 text-green-800 border-green-500',
-        'danger':  'bg-red-50 text-red-800 border-red-500',
-        'error':   'bg-red-50 text-red-800 border-red-500',
-        'warning': 'bg-yellow-50 text-yellow-800 border-yellow-500',
-        'info':    'bg-blue-50 text-blue-800 border-blue-500'
-      } %}
-      {% set icons = {
-        'success': '✓',
-        'danger':  '✕',
-        'error':   '✕',
-        'warning': '⚠',
-        'info':    'ℹ'
-      } %}
-      
-      <div class="border px-4 py-3 rounded-[10px] text-sm font-semibold mb-5 flex items-center gap-2 {{ styles.get(category, 'bg-gray-50 text-gray-800 border-gray-400') }}" role="alert">
-        <span>{{ icons.get(category, '•') }}</span>
-        <span>{{ msg }}</span>
-      </div>
-    {% endfor %}
-  {% endif %}
+{% if messages %}
+<div class="space-y-3 mb-6 print:hidden">
+  {% for category, msg in messages %}
+  {% set styles = {
+  'success': 'bg-green-50 text-green-800 border-green-300 dark:bg-green-950/60 dark:text-green-200
+  dark:border-green-800',
+  'danger': 'bg-red-50 text-red-800 border-red-300 dark:bg-red-950/60 dark:text-red-200 dark:border-red-800',
+  'error': 'bg-red-50 text-red-800 border-red-300 dark:bg-red-950/60 dark:text-red-200 dark:border-red-800',
+  'warning': 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200
+  dark:border-amber-800',
+  'info': 'bg-blue-50 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800'
+  } %}
+  {% set icons = {
+  'success': '✓',
+  'danger': '✕',
+  'error': '✕',
+  'warning': '⚠',
+  'info': 'ℹ'
+  } %}
+
+  <div
+    class="border px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-3 shadow-xs {{ styles.get(category, 'bg-gray-50 text-gray-800 border-gray-300 dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700') }}"
+    role="alert">
+    <div class="flex items-center gap-2.5">
+      <span class="font-bold text-base leading-none">{{ icons.get(category, '•') }}</span>
+      <span>{{ msg }}</span>
+    </div>
+    <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss alert"
+      class="opacity-60 hover:opacity-100 text-xs font-bold px-1.5 py-0.5 rounded-md cursor-pointer transition">
+      ✕
+    </button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 {% endwith %}

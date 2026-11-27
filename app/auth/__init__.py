@@ -1,3 +1,3 @@
-from app.auth.models import User  # noqa: F401
+from app.auth.models import Role, Status, User  # noqa: F401
 
-all = ["User"]
+all = ["Status", "User", "Role"]

@@ -3,20 +3,22 @@
 {% block content %}
 <div class="space-y-6">
 
-  <!-- Top Action Bar: Search & Enroll Button -->
+  <!-- Top Action Bar: Search & Enroll Buttons -->
   <div
-    class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
     <form method="GET" action="{{ url_for('student.students_collection') }}"
       class="flex items-center gap-2 w-full sm:max-w-md">
       <input type="text" name="q" value="{{ search_query }}" placeholder="Search by name, roll no, grade, email..."
-        class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
       <button type="submit"
-        class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 transition cursor-pointer shrink-0">
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 transition cursor-pointer shrink-0">
         Search
       </button>
       {% if search_query %}
       <a href="{{ url_for('student.students_collection') }}"
-        class="text-xs text-gray-500 hover:underline shrink-0">Clear</a>
+        class="px-2.5 py-2 text-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 hover:underline shrink-0">
+        Clear
+      </a>
       {% endif %}
     </form>
 
@@ -33,32 +35,35 @@
       </button>
     </div>
     {% endif %}
-
   </div>
 
   <!-- Collapsible Enroll Student Form (Admin Only) -->
   {% if current_user.is_admin %}
   <div id="enrollFormCard"
-    class="{% if not show_form %}hidden{% endif %} bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
-    <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200 dark:border-gray-700">
+    class="{% if not show_form %}hidden{% endif %} bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
+    <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200 dark:border-gray-800">
       <h2 class="text-lg font-bold text-gray-900 dark:text-white">Enroll New Student</h2>
       <button type="button" onclick="document.getElementById('enrollFormCard').classList.add('hidden')"
-        class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400">✕ Close</button>
+        class="px-2.5 py-1 rounded-md text-xs font-semibold text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 cursor-pointer">
+        ✕ Close
+      </button>
     </div>
 
     <form method="POST" action="{{ url_for('student.students_collection') }}" class="space-y-6">
       {{ form.hidden_tag() }}
 
       <!-- Section 1: Account Credentials -->
-      <div>
-        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">1. Portal Login
-          Credentials</h3>
+      <div
+        class="p-4 rounded-xl bg-gray-50/70 dark:bg-gray-950/40 border border-gray-200/80 dark:border-gray-800 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          1. Portal Login Credentials
+        </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           {% for field in [form.username, form.email, form.password] %}
           <div>
             {{ field.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-            {{ field(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white
-            dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+            {{ field(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white
+            dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500") }}
             {% for err in field.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
           {% endfor %}
@@ -66,99 +71,126 @@
       </div>
 
       <!-- Section 2: Academic & Personal -->
-      <div>
-        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">2. Academic &
-          Personal Details</h3>
+      <div
+        class="p-4 rounded-xl bg-gray-50/70 dark:bg-gray-950/40 border border-gray-200/80 dark:border-gray-800 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          2. Academic &amp; Personal Details
+        </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {% for field in [form.first_name, form.last_name, form.roll_number, form.admission_number, form.grade_level,
           form.section, form.date_of_birth, form.gender, form.admission_date, form.phone] %}
           <div>
             {{ field.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-            {{ field(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white
-            dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+            {{ field(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white
+            dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500") }}
             {% for err in field.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
           {% endfor %}
           <div class="sm:col-span-2">
             {{ form.address.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-            {{ form.address(rows="1", class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300
-            dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2
+            {{ form.address(rows="1", class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300
+            dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2
             focus:ring-blue-500") }}
+            {% for err in form.address.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
         </div>
       </div>
 
       <!-- Section 3: Guardian Info -->
-      <div>
-        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">3. Guardian /
-          Emergency Contact</h3>
+      <div
+        class="p-4 rounded-xl bg-gray-50/70 dark:bg-gray-950/40 border border-gray-200/80 dark:border-gray-800 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          3. Guardian / Emergency Contact
+        </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {% for field in [form.guardian_name, form.guardian_relation, form.guardian_phone, form.guardian_email] %}
           <div>
             {{ field.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-            {{ field(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white
-            dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+            {{ field(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white
+            dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500") }}
             {% for err in field.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
           {% endfor %}
         </div>
       </div>
 
-      <div class="flex justify-end pt-2">
+      <div class="flex justify-end pt-1">
         {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
         transition cursor-pointer") }}
       </div>
     </form>
   </div>
   {% endif %}
-
   <!-- Students Table -->
   <div
-    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-gray-900 dark:text-white">Enrolled Students</h3>
+      <span class="text-xs text-gray-500 dark:text-gray-400">
+        Total: <strong class="text-gray-800 dark:text-gray-200">{{ pagination.total }}</strong>
+      </span>
+    </div>
+
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr
-            class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            <th class="py-3.5 px-4">Student</th>
-            <th class="py-3.5 px-4">Roll No</th>
-            <th class="py-3.5 px-4">Class / Section</th>
-            <th class="py-3.5 px-4">Guardian</th>
-            <th class="py-3.5 px-4 text-right">Actions</th>
+            class="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/60 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            <th class="py-3.5 px-5">Student</th>
+            <th class="py-3.5 px-5">Roll No</th>
+            <th class="py-3.5 px-5">Class / Section</th>
+            <th class="py-3.5 px-5">Guardian</th>
+            <th class="py-3.5 px-5 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-sm">
           {% for student in students %}
-          <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition">
-            <td class="py-3.5 px-4">
+          <tr class="hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+            <td class="py-3.5 px-5">
               <div class="flex items-center gap-3">
                 <img src="{{ student.user.avatar_url }}" alt="{{ student.full_name }}"
-                  class="w-9 h-9 rounded-full object-cover shrink-0" />
-                <div>
-                  <div class="font-semibold text-gray-900 dark:text-white">{{ student.full_name }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ student.user.email }}</div>
+                  class="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-700 shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-semibold text-gray-900 dark:text-white truncate">{{ student.full_name }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ student.user.email }}</div>
                 </div>
               </div>
             </td>
-            <td class="py-3.5 px-4 font-mono text-xs text-gray-700 dark:text-gray-300">{{ student.roll_number }}</td>
-            <td class="py-3.5 px-4 text-gray-700 dark:text-gray-300">
-              {{ student.grade_level }}{% if student.section %} ({{ student.section }}){% endif %}
+            <td class="py-3.5 px-5 whitespace-nowrap">
+              <span
+                class="px-2.5 py-0.5 font-mono text-xs font-bold rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                {{ student.roll_number }}
+              </span>
             </td>
-            <td class="py-3.5 px-4">
-              <div class="text-gray-900 dark:text-white">{{ student.guardian_name }}</div>
+            <td class="py-3.5 px-5 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+              {{ student.grade_level }}{% if student.section %} <span class="text-gray-400">•</span> Sec {{
+              student.section }}{% endif %}
+            </td>
+            <td class="py-3.5 px-5">
+              <div class="font-medium text-gray-900 dark:text-white">{{ student.guardian_name }}</div>
               <div class="text-xs text-gray-500 dark:text-gray-400">{{ student.guardian_phone }}</div>
             </td>
-            <td class="py-3.5 px-4 text-right">
+            <td class="py-3.5 px-5 text-right whitespace-nowrap space-x-1.5">
+              {% if current_user.is_admin %}
+              <a href="{{ url_for('student.update_student', student_id=student.id) }}"
+                class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 transition">
+                Edit
+              </a>
+              {% endif %}
               <a href="{{ url_for('student.get_student', student_id=student.id) }}"
                 class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 transition">
-                View Profile
+                View Profile →
               </a>
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="5" class="py-8 text-center text-gray-500 dark:text-gray-400">
-              No students found.
+            <td colspan="5" class="py-10 text-center">
+              <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No students found</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {% if search_query %}No records matched "{{ search_query }}".{% else %}Click "+ Enroll Student" or use
+                Bulk CSV import to add students.{% endif %}
+              </p>
             </td>
           </tr>
           {% endfor %}
@@ -169,16 +201,21 @@
     <!-- Pagination Footer -->
     {% if pagination.pages > 1 %}
     <div
-      class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
-      <span>Showing page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} total)</span>
+      class="px-5 py-3.5 border-t border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-950/40 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 dark:text-gray-400">
+      <span>Showing page <strong>{{ pagination.page }}</strong> of <strong>{{ pagination.pages }}</strong> ({{
+        pagination.total }} total)</span>
       <div class="flex items-center gap-1.5">
         {% if pagination.has_prev %}
         <a href="{{ url_for('student.students_collection', page=pagination.prev_num, q=search_query) }}"
-          class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">Previous</a>
+          class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium transition">
+          ← Previous
+        </a>
         {% endif %}
         {% if pagination.has_next %}
         <a href="{{ url_for('student.students_collection', page=pagination.next_num, q=search_query) }}"
-          class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">Next</a>
+          class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium transition">
+          Next →
+        </a>
         {% endif %}
       </div>
     </div>

@@ -4,8 +4,11 @@
 <div class="max-w-4xl mx-auto space-y-6">
 
   <!-- Apply for Leave Card -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
-    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-4">Apply for Leave</h2>
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-xs">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Apply for Leave</h2>
+      <span class="text-xs text-gray-400 dark:text-gray-500">Student Portal</span>
+    </div>
 
     <form method="POST" action="{{ url_for('student.manage_my_leave_requests') }}" class="space-y-4">
       {{ form.hidden_tag() }}
@@ -13,18 +16,24 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           {{ form.leave_type.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.leave_type(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.leave_type(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700
+          bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500")
+          }}
         </div>
 
         <div>
           {{ form.start_date.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.start_date(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.start_date(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700
+          bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500")
+          }}
           {% for err in form.start_date.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
         <div>
           {{ form.end_date.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.end_date(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.end_date(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700
+          bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500")
+          }}
           {% for err in form.end_date.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
       </div>
@@ -32,37 +41,44 @@
       <div>
         {{ form.reason.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
         {{ form.reason(rows="3", placeholder="Explain the reason for your absence...",
-            class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+        class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white
+        dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500") }}
         {% for err in form.reason.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
       </div>
 
       <div class="flex justify-end pt-1">
-        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer") }}
+        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
       </div>
     </form>
   </div>
 
   <!-- Leave History Card -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
       <h3 class="text-base font-bold text-gray-900 dark:text-white">Leave History</h3>
+      <span class="text-xs text-gray-500 dark:text-gray-400">{{ leaves | length }} request{{ 's' if (leaves | length) !=
+        1 else '' }}</span>
     </div>
 
     {% if leaves %}
-    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+    <div class="divide-y divide-gray-200 dark:divide-gray-800">
       {% for leave in leaves %}
       {% set badge_styles = {
-        'PENDING': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-        'APPROVED': 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-        'REJECTED': 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'
+      'PENDING': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+      'APPROVED': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+      'REJECTED': 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
       } %}
-      <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
+      <div
+        class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+        <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="font-semibold text-sm text-gray-900 dark:text-white capitalize">
+            <span class="font-bold text-sm text-gray-900 dark:text-white capitalize">
               {{ leave.leave_type.value | lower }} Leave
             </span>
-            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase rounded-full {{ badge_styles.get(leave.status.name) }}">
+            <span
+              class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full {{ badge_styles.get(leave.status.name) }}">
               {{ leave.status.value }}
             </span>
             <span class="text-xs text-gray-500 dark:text-gray-400">
@@ -74,11 +90,12 @@
             {{ leave.start_date.strftime('%d %b %Y') }} → {{ leave.end_date.strftime('%d %b %Y') }}
           </p>
 
-          <p class="text-sm text-gray-700 dark:text-gray-300 pt-1">{{ leave.reason }}</p>
+          <p class="text-sm text-gray-700 dark:text-gray-300 pt-0.5">{{ leave.reason }}</p>
 
           {% if leave.admin_remarks %}
-          <p class="text-xs text-blue-600 dark:text-blue-400 pt-1">
-            Remarks: {{ leave.admin_remarks }}
+          <p
+            class="text-xs text-blue-700 dark:text-blue-300 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-lg px-3 py-1.5 mt-1">
+            <strong>Admin Remarks:</strong> {{ leave.admin_remarks }}
           </p>
           {% endif %}
         </div>
@@ -88,7 +105,7 @@
           onsubmit="return confirm('Cancel this leave request?');" class="shrink-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 border border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20 transition cursor-pointer">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 border border-rose-200 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-800/70 dark:hover:bg-rose-900/20 transition cursor-pointer">
             Cancel Request
           </button>
         </form>
@@ -97,8 +114,10 @@
       {% endfor %}
     </div>
     {% else %}
-    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      You haven't submitted any leave requests yet.
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No leave requests submitted yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Your medical, personal, or event leave applications will
+        appear here.</p>
     </div>
     {% endif %}
   </div>

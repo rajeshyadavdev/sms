@@ -3,51 +3,87 @@
 {% block content %}
 <div class="max-w-5xl mx-auto space-y-6">
   <div
-    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
       <h2 class="text-base font-bold text-gray-900 dark:text-white">Course Assignments</h2>
+      <span class="text-xs text-gray-500 dark:text-gray-400">
+        Total: <strong class="text-gray-800 dark:text-gray-200">{{ assignments | length }}</strong>
+      </span>
     </div>
 
     {% if assignments %}
-    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+    <div class="divide-y divide-gray-200 dark:divide-gray-800">
       {% for item in assignments %}
       {% set sub = submissions_map.get(item.id) %}
+      {% set is_overdue = (not sub) and now and (now > item.due_date) %}
       <div
-        class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition">
-        <div class="space-y-1">
+        class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+        <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">{{ item.course.code }}</span>
+            <span
+              class="px-2 py-0.5 font-mono text-xs font-bold rounded bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+              {{ item.course.code }}
+            </span>
             <h3 class="font-bold text-sm text-gray-900 dark:text-white">{{ item.title }}</h3>
+
             {% if sub %}
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full
-                {% if sub.status.name == 'GRADED' %}bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300
+            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full
+                {% if sub.status.name == 'GRADED' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300
                 {% elif sub.status.name == 'LATE' %}bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300
                 {% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300{% endif %}">
               {{ sub.status.value }}{% if sub.status.name == 'GRADED' %} ({{ sub.marks_awarded }}/{{ item.max_marks
               }}){% endif %}
             </span>
+            {% elif is_overdue %}
+            <span
+              class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+              Overdue
+            </span>
             {% else %}
             <span
-              class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+              class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
               Pending
             </span>
             {% endif %}
           </div>
+
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            Due: {{ item.due_date.strftime('%d %b %Y, %I:%M %p') }} • Max Marks: {{ item.max_marks }}
+            Due: <strong
+              class="font-medium {{ 'text-rose-600 dark:text-rose-400' if is_overdue else 'text-gray-700 dark:text-gray-300' }}">{{
+              item.due_date.strftime('%d %b %Y, %I:%M %p') }}</strong>
+            • Max Marks: <strong class="font-medium text-gray-700 dark:text-gray-300">{{ item.max_marks }}</strong>
           </p>
+
+          {% if sub and sub.teacher_feedback %}
+          <p
+            class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-lg px-3 py-1.5 mt-1">
+            <strong>Feedback:</strong> {{ sub.teacher_feedback }}
+          </p>
+          {% endif %}
         </div>
 
-        <a href="{{ url_for('student.submit_assignment', assignment_id=item.id) }}"
-          class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shrink-0 text-center">
-          {{ 'View / Resubmit' if sub else 'Submit Work' }}
+        <a href="{{ url_for('student.submit_assignment', assignment_id=item.id) }}" class="px-4 py-2 rounded-lg text-xs font-semibold transition shrink-0 text-center
+            {% if sub and sub.status.name == 'GRADED' %}
+              border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800
+            {% else %}
+              bg-blue-600 text-white hover:bg-blue-700 shadow-xs
+            {% endif %}">
+          {% if sub and sub.status.name == 'GRADED' %}
+          View Graded Work
+          {% elif sub %}
+          View / Resubmit
+          {% else %}
+          Submit Work →
+          {% endif %}
         </a>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      No assignments posted for your enrolled courses yet.
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No assignments posted yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Assignments for your enrolled courses will appear here.
+      </p>
     </div>
     {% endif %}
   </div>

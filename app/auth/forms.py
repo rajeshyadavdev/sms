@@ -29,7 +29,7 @@ class RegisterForm(FlaskForm):
         "Confirm Paasword",
         validators=[DataRequired(EqualTo("password", message="Passwords must match."))],
     )
-    submit = SubmitField("Sign In")
+    submit = SubmitField("Register")
 
     # Custom validator to check if username is already taken
     def validate_username(self, username):

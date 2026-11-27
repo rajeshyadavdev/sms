@@ -3,44 +3,80 @@
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
 
-  <a href="{{ url_for('student.get_my_assignments') }}"
-    class="inline-block text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
-    ← Back to My Assignments
-  </a>
+  <div class="flex items-center justify-between gap-2">
+    <a href="{{ url_for('student.get_my_assignments') }}"
+      class="inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+      ← Back to My Assignments
+    </a>
+    {% if submission %}
+    <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full
+      {% if submission.status.name == 'GRADED' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300
+      {% elif submission.status.name == 'LATE' %}bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300
+      {% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300{% endif %}">
+      {{ submission.status.value }}
+    </span>
+    {% endif %}
+  </div>
 
   <!-- Assignment Brief Card -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs space-y-3">
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-xs space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+      <span
+        class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
         {{ assignment.course.code }} — {{ assignment.course.name }}
       </span>
       <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">
-        Max Marks: {{ assignment.max_marks }} • Due: {{ assignment.due_date.strftime('%d %b %Y, %I:%M %p') }}
+        Max Marks: <strong class="text-gray-800 dark:text-gray-200">{{ assignment.max_marks }}</strong>
+        • Due: <strong class="text-gray-800 dark:text-gray-200">{{ assignment.due_date.strftime('%d %b %Y, %I:%M %p')
+          }}</strong>
       </span>
     </div>
 
     <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ assignment.title }}</h2>
     {% if assignment.description %}
-    <p class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line">{{ assignment.description }}</p>
+    <p class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line leading-relaxed">{{ assignment.description }}
+    </p>
     {% endif %}
   </div>
 
-  <!-- Graded Result Banner (if already graded) -->
+  <!-- Graded Result Banner + Read-Only Submission Review -->
   {% if submission and submission.status.name == 'GRADED' %}
-  <div class="bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-800 rounded-xl p-5 space-y-1">
-    <div class="font-bold text-sm text-green-800 dark:text-green-300">
+  <div
+    class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 rounded-xl p-5 space-y-1.5">
+    <div class="font-bold text-sm text-emerald-800 dark:text-emerald-300">
       ✓ Graded: {{ submission.marks_awarded }} / {{ assignment.max_marks }}
     </div>
     {% if submission.teacher_feedback %}
-    <p class="text-xs text-green-700 dark:text-green-400">Feedback: {{ submission.teacher_feedback }}</p>
+    <p class="text-xs text-emerald-700 dark:text-emerald-400">
+      <strong>Faculty Feedback:</strong> {{ submission.teacher_feedback }}
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-xs space-y-4">
+    <h3 class="text-sm font-bold text-gray-900 dark:text-white">Your Submitted Work (Locked)</h3>
+    {% if submission.submission_text %}
+    <div
+      class="p-4 rounded-lg bg-gray-50 dark:bg-gray-800/70 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line">
+      {{ submission.submission_text }}
+    </div>
+    {% endif %}
+    {% if submission.file_path %}
+    <a href="{{ url_for('static', filename='upload/assignments/' + submission.file_path) }}" target="_blank"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 transition">
+      📎 Download Submitted Attachment
+    </a>
     {% endif %}
   </div>
   {% else %}
   <!-- Submission Form -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
-    <h3 class="text-base font-bold text-gray-900 dark:text-white mb-4">
-      {{ 'Update Your Submission' if submission else 'Your Submission' }}
-    </h3>
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-xs">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold text-gray-900 dark:text-white">
+        {{ 'Update Your Submission' if submission else 'Your Submission' }}
+      </h3>
+      <span class="text-xs text-gray-400 dark:text-gray-500">Text and/or File Attachment</span>
+    </div>
 
     <form method="POST" action="{{ url_for('student.submit_assignment', assignment_id=assignment.id) }}"
       enctype="multipart/form-data" class="space-y-5">
@@ -48,28 +84,36 @@
 
       <div>
         {{ form.submission_text.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-        {{ form.submission_text(rows="5", placeholder="Write your response, paste a repository/drive link, or add notes...",
-            class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+        {{ form.submission_text(rows="5", placeholder="Write your response, paste a repository/drive link, or add
+        notes...",
+        class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white
+        dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500") }}
         {% for err in form.submission_text.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
       </div>
 
       <div>
         {{ form.attachment.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
         {{ form.attachment(
-            class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-2.5"
+        class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg
+        file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100
+        dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300
+        dark:border-gray-700 rounded-lg p-2.5"
         ) }}
         {% if submission and submission.file_path %}
-        <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
           Current file attached:
           <a href="{{ url_for('static', filename='upload/assignments/' + submission.file_path) }}" target="_blank"
-            class="text-blue-600 dark:text-blue-400 underline">View uploaded file</a>
+            class="font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            View uploaded file →
+          </a>
         </p>
         {% endif %}
         {% for err in form.attachment.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
       </div>
 
-      <div class="flex justify-end pt-2">
-        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer") }}
+      <div class="flex justify-end pt-2 border-t border-gray-100 dark:border-gray-800">
+        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
       </div>
     </form>
   </div>

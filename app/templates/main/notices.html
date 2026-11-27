@@ -1,23 +1,26 @@
-<!-- app/templates/main/notices.html -->
 {% extends "base.html" %}
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6">
 
   {% if current_user.is_authenticated and (current_user.is_admin or current_user.is_teacher) %}
   <form method="POST" action="{{ url_for('main.notices') }}"
-    class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs space-y-4">
+    class="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <h2 class="text-base font-bold text-gray-900 dark:text-white">Post Campus Announcement</h2>
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Post Campus Announcement</h2>
+      <span class="text-xs text-gray-400 dark:text-gray-500">Faculty &amp; Admin Board</span>
+    </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="sm:col-span-2">
-        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Title *</label>
         <input type="text" name="title" required placeholder="e.g., Mid-Term Exam Schedule Released"
-          class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+          class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
         <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
-        <select name="category" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        <select name="category"
+          class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
           {% for cat in categories %}
           <option value="{{ cat.name }}">{{ cat.value }}</option>
           {% endfor %}
@@ -26,17 +29,19 @@
     </div>
 
     <div>
-      <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Message</label>
+      <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Message *</label>
       <textarea name="content" rows="3" required placeholder="Write the announcement details..."
-        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+        class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
     </div>
 
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
       <label class="inline-flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-        <input type="checkbox" name="is_pinned" class="rounded border-gray-300 text-blue-600" />
+        <input type="checkbox" name="is_pinned"
+          class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500" />
         Pin to top of noticeboard
       </label>
-      <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
+      <button type="submit"
+        class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
         Publish Notice
       </button>
     </div>
@@ -45,33 +50,54 @@
 
   <div class="space-y-4">
     {% for notice in notices %}
-    <div class="bg-white dark:bg-gray-800 rounded-xl border {% if notice.is_pinned %}border-amber-400 dark:border-amber-600{% else %}border-gray-200 dark:border-gray-700{% endif %} p-6 shadow-xs space-y-2">
+    {% set cat_badge = {
+    'EXAM': 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+    'HOLIDAY': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+    'EVENT': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300'
+    }.get(notice.category.name, 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300') %}
+
+    <div
+      class="bg-white dark:bg-gray-900 rounded-xl border {% if notice.is_pinned %}border-amber-400/80 dark:border-amber-600/70 ring-1 ring-amber-400/20{% else %}border-gray-200 dark:border-gray-800{% endif %} p-6 shadow-xs space-y-3">
       <div class="flex items-start justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2">
           {% if notice.is_pinned %}
-          <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">📌 Pinned</span>
+          <span
+            class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+            📌 Pinned
+          </span>
           {% endif %}
-          <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">{{ notice.category.value }}</span>
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded {{ cat_badge }}">
+            {{ notice.category.value }}
+          </span>
           <h3 class="text-base font-bold text-gray-900 dark:text-white">{{ notice.title }}</h3>
         </div>
 
-        {% if current_user.is_authenticated and (current_user.is_admin or current_user.id == notice.posted_by_id) %}
-        <form action="{{ url_for('main.delete_notice', notice_id=notice.id) }}" method="POST" onsubmit="return confirm('Delete this notice?');">
+        {% if current_user.is_authenticated and (current_user.is_admin or current_user.is_teacher) %}
+        <form action="{{ url_for('main.delete_notice', notice_id=notice.id) }}" method="POST"
+          onsubmit="return confirm('Delete this notice?');" class="shrink-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="text-xs text-red-500 hover:underline cursor-pointer">Delete</button>
+          <button type="submit"
+            class="px-2.5 py-1 rounded-md text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition cursor-pointer">
+            Delete
+          </button>
         </form>
         {% endif %}
       </div>
 
-      <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">{{ notice.content }}</p>
+      <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed">{{ notice.content }}</p>
 
-      <div class="text-xs text-gray-400 pt-2">
-        Posted by {{ notice.posted_by.username if notice.posted_by else 'Admin' }} on {{ notice.created_at.strftime('%d %b %Y, %I:%M %p') }}
+      <div
+        class="text-xs text-gray-400 dark:text-gray-500 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+        <span>Posted by <strong class="font-medium text-gray-600 dark:text-gray-300">{{ notice.posted_by.username if
+            notice.posted_by else 'Admin' }}</strong></span>
+        <span>{{ notice.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
       </div>
     </div>
     {% else %}
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-sm text-gray-500">
-      No notices published yet.
+    <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No notices published yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Important campus announcements, exam dates, and holidays
+        will appear here.</p>
     </div>
     {% endfor %}
   </div>

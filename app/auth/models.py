@@ -10,14 +10,14 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.extensions import db
 
 
-class UserRole(enum.Enum):
+class Role(enum.Enum):
     USER = "user"
     STUDENT = "student"
     TEACHER = "teacher"
     ADMIN = "admin"
 
 
-class AccountStatus(enum.Enum):
+class Status(enum.Enum):
     ACTIVE = "active"
     PENDING = "pending"
     SUSPENDED = "suspended"
@@ -37,13 +37,13 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
 
     role = db.Column(
-        db.Enum(UserRole), nullable=False, default=UserRole.USER, server_default="USER"
+        db.Enum(Role), nullable=False, default=Role.USER, server_default="USER"
     )
 
-    account_status = db.Column(
-        db.Enum(AccountStatus),
+    status = db.Column(
+        db.Enum(Status),
         nullable=False,
-        default=AccountStatus.ACTIVE,
+        default=Status.ACTIVE,
         server_default="ACTIVE",
     )
 
@@ -83,31 +83,31 @@ class User(UserMixin, db.Model):
     # Role helper properties for routes and Jinja2 templates
     @property
     def is_user(self):
-        return self.role == UserRole.USER
+        return self.role == Role.USER
 
     @property
     def is_student(self):
-        return self.role == UserRole.STUDENT
+        return self.role == Role.STUDENT
 
     @property
     def is_teacher(self):
-        return self.role == UserRole.TEACHER
+        return self.role == Role.TEACHER
 
     @property
     def is_admin(self):
-        return self.role == UserRole.ADMIN
+        return self.role == Role.ADMIN
 
     @property
     def is_account_active(self):
-        return self.account_status == AccountStatus.ACTIVE
+        return self.account_status == Status.ACTIVE
 
     @property
     def is_account_suspended(self):
-        return self.account_status == AccountStatus.SUSPENDED
+        return self.account_status == Status.SUSPENDED
 
     @property
     def is_account_pending(self):
-        return self.account_status == AccountStatus.PENDING
+        return self.account_status == Status.PENDING
 
     # Token generation (works for both email verification & password reset)
     def get_token(self, salt):

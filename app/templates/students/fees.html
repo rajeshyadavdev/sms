@@ -4,29 +4,37 @@
 <div class="max-w-5xl mx-auto space-y-6">
 
   <!-- Top Navigation -->
-  <div class="flex items-center justify-between">
+  <div class="flex flex-wrap items-center justify-between gap-2">
     <a href="{{ url_for('student.get_student', student_id=student.id) }}"
       class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
       ← Back to {{ student.full_name }}'s Profile
     </a>
-    <span class="text-xs font-mono text-gray-500 dark:text-gray-400">Roll: {{ student.roll_number }}</span>
+    <span
+      class="px-2.5 py-0.5 rounded-md font-mono text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+      Roll: {{ student.roll_number }}
+    </span>
   </div>
 
   <!-- Fee Summary KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
       <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Billed</div>
-      <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">₹{{ "{:,.2f}".format(summary.billed) }}</div>
+      <div class="mt-1.5 text-2xl font-bold text-gray-900 dark:text-white">
+        ₹{{ "{:,.2f}".format(summary.billed) }}
+      </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
       <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Paid</div>
-      <div class="mt-1 text-2xl font-bold text-green-600 dark:text-green-400">₹{{ "{:,.2f}".format(summary.paid) }}</div>
+      <div class="mt-1.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+        ₹{{ "{:,.2f}".format(summary.paid) }}
+      </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
       <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Pending Balance</div>
-      <div class="mt-1 text-2xl font-bold {% if summary.balance > 0 %}text-red-600 dark:text-red-400{% else %}text-gray-900 dark:text-white{% endif %}">
+      <div
+        class="mt-1.5 text-2xl font-bold {% if summary.balance > 0 %}text-rose-600 dark:text-rose-400{% else %}text-gray-900 dark:text-white{% endif %}">
         ₹{{ "{:,.2f}".format(summary.balance) }}
       </div>
     </div>
@@ -34,62 +42,82 @@
 
   <!-- Create Fee Invoice Form (Admin Only) -->
   {% if current_user.is_admin %}
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
-    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-4">Issue New Fee Invoice</h2>
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-xs">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Issue New Fee Invoice</h2>
+      <span class="text-xs text-gray-400 dark:text-gray-500">Admin Billing</span>
+    </div>
 
     <form method="POST" action="{{ url_for('student.get_student_fees', student_id=student.id) }}" class="space-y-4">
       {{ form.hidden_tag() }}
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div>
           {{ form.invoice_number.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.invoice_number(placeholder="INV-2026-001", class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.invoice_number(placeholder="INV-2026-001", class="w-full px-3.5 py-2 text-sm rounded-lg border
+          border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+          focus:outline-none focus:ring-2 focus:ring-blue-500") }}
           {% for err in form.invoice_number.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
-        <div class="md:col-span-2">
+        <div class="lg:col-span-2">
           {{ form.title.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.title(placeholder="e.g., Term 1 Tuition Fee", class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.title(placeholder="e.g., Term 1 Tuition Fee", class="w-full px-3.5 py-2 text-sm rounded-lg border
+          border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+          focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+          {% for err in form.title.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
         <div>
           {{ form.amount_due.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.amount_due(step="0.01", placeholder="15000", class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.amount_due(step="0.01", placeholder="15000", class="w-full px-3.5 py-2 text-sm rounded-lg border
+          border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+          focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+          {% for err in form.amount_due.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
         <div>
           {{ form.due_date.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-          {{ form.due_date(class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+          {{ form.due_date(class="w-full px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700
+          bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500")
+          }}
+          {% for err in form.due_date.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-1">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="w-48">
-          {{ form.academic_term(class="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300") }}
+          {{ form.academic_term(class="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-700
+          bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2
+          focus:ring-blue-500") }}
         </div>
-        {{ form.submit(class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer") }}
+        {{ form.submit(class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer") }}
       </div>
     </form>
   </div>
   {% endif %}
-
   <!-- Invoices Table -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
       <h3 class="text-base font-bold text-gray-900 dark:text-white">Fee Invoices</h3>
+      <span class="text-xs text-gray-500 dark:text-gray-400">{{ invoices | length }} invoice{{ 's' if (invoices |
+        length) != 1 else '' }}</span>
     </div>
 
     {% if invoices %}
     {% set fee_badges = {
-      'PAID':    'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-      'PENDING': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-      'PARTIAL': 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-      'OVERDUE': 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'
+    'PAID': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+    'PENDING': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+    'PARTIAL': 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+    'OVERDUE': 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
     } %}
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <tr
+            class="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/60 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             <th class="py-3.5 px-6">Invoice</th>
             <th class="py-3.5 px-6">Description</th>
             <th class="py-3.5 px-6">Due Date</th>
@@ -100,43 +128,57 @@
             {% endif %}
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-sm">
           {% for inv in invoices %}
-          <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition">
-            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
-              {{ inv.invoice_number }}
+          <tr class="hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+            <td class="py-3.5 px-6 whitespace-nowrap">
+              <span
+                class="px-2.5 py-0.5 font-mono text-xs font-bold rounded bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                {{ inv.invoice_number }}
+              </span>
             </td>
             <td class="py-3.5 px-6">
               <div class="font-semibold text-gray-900 dark:text-white">{{ inv.title }}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">Session: {{ inv.academic_term }}</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Session: {{ inv.academic_term }}</div>
             </td>
             <td class="py-3.5 px-6 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
               {{ inv.due_date.strftime('%d %b %Y') }}
             </td>
-            <td class="py-3.5 px-6 font-semibold text-gray-900 dark:text-white">
+            <td class="py-3.5 px-6 font-bold text-gray-900 dark:text-white whitespace-nowrap">
               ₹{{ "{:,.2f}".format(inv.amount_due) }}
             </td>
-            <td class="py-3.5 px-6">
-              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase rounded-full {{ fee_badges.get(inv.status.name) }}">
+            <td class="py-3.5 px-6 whitespace-nowrap">
+              <span
+                class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full {{ fee_badges.get(inv.status.name) }}">
                 {{ inv.status.value }}
               </span>
               {% if inv.paid_date %}
-              <div class="text-[11px] text-gray-400 mt-0.5">Paid {{ inv.paid_date.strftime('%d %b %Y') }}</div>
+              <div class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
+                Paid {{ inv.paid_date.strftime('%d %b %Y') }}{% if inv.payment_method %} ({{ inv.payment_method }}){%
+                endif %}
+              </div>
               {% endif %}
             </td>
             {% if current_user.is_admin %}
-            <td class="py-3.5 px-6 text-right">
+            <td class="py-3.5 px-6 text-right whitespace-nowrap">
               {% if inv.status.name != 'PAID' %}
-              <form action="{{ url_for('student.record_fee_payment', student_id=student.id, fee_id=inv.id) }}" method="POST"
-                onsubmit="return confirm('Mark {{ inv.invoice_number }} as fully paid?');" class="inline">
+              <form action="{{ url_for('student.record_fee_payment', student_id=student.id, fee_id=inv.id) }}"
+                method="POST" onsubmit="return confirm('Mark {{ inv.invoice_number }} as fully paid?');"
+                class="inline-flex items-center gap-1.5">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="payment_method"
+                  class="px-2 py-1 text-xs rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200">
+                  <option value="Online / UPI">UPI</option>
+                  <option value="Card / NetBanking">Card</option>
+                  <option value="Cash">Cash</option>
+                </select>
                 <button type="submit"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600 text-white hover:bg-green-700 transition cursor-pointer">
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
                   Mark Paid
                 </button>
               </form>
               {% else %}
-              <span class="text-xs text-gray-400">✓ Settled</span>
+              <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">✓ Settled</span>
               {% endif %}
             </td>
             {% endif %}
@@ -146,8 +188,10 @@
       </table>
     </div>
     {% else %}
-    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      No fee invoices issued for this student yet.
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No fee invoices issued yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Tuition and term fee invoices for this student will
+        appear here.</p>
     </div>
     {% endif %}
   </div>

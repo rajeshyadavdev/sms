@@ -302,3 +302,5 @@ python seed.py
 
 ### 4. Build Tailwind CSS (Optional for Template Edits)
 ```bash
+tailwindcss -i ./app/static/src/input.css -o ./app/static/css/output.css --minify
+```

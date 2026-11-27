@@ -5,11 +5,13 @@
 
   <!-- Top Info & Quick Link -->
   <div
-    class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+    class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
     <div class="text-sm text-gray-600 dark:text-gray-300">
-      Showing class schedule for <span class="font-semibold text-gray-900 dark:text-white">{{ student.full_name
-        }}</span>
-      ({{ student.grade_level }}{% if student.section %} • Sec {{ student.section }}{% endif %})
+      Showing weekly class schedule for
+      <span class="font-semibold text-gray-900 dark:text-white">{{ student.full_name }}</span>
+      <span class="text-gray-400 mx-1">•</span>
+      <span class="font-medium">{{ student.grade_level }}{% if student.section %} (Sec {{ student.section }}){% endif
+        %}</span>
     </div>
     <a href="{{ url_for('student.student_courses', student_id=student.id) }}"
       class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 transition">
@@ -18,10 +20,16 @@
   </div>
 
   {% if not has_courses %}
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
-    <p class="text-sm text-gray-600 dark:text-gray-400">
-      You are not enrolled in any courses yet. Enroll in courses to see your weekly timetable.
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-10 text-center space-y-3">
+    <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No enrolled courses yet</p>
+    <p class="text-xs text-gray-500 dark:text-gray-400">
+      Enroll in active courses to generate your weekly class timetable.
     </p>
+    <a href="{{ url_for('student.student_courses', student_id=student.id) }}"
+      class="inline-block px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+      Browse &amp; Enroll Courses →
+    </a>
   </div>
   {% else %}
   <!-- Weekly Grid (Monday - Saturday) -->
@@ -29,21 +37,21 @@
     {% for day, day_slots in schedule.items() %}
     {% set is_today = (day.value == today_idx) %}
     <div
-      class="bg-white dark:bg-gray-800 rounded-xl border {% if is_today %}border-blue-500 ring-1 ring-blue-500{% else %}border-gray-200 dark:border-gray-700{% endif %} shadow-xs flex flex-col overflow-hidden">
+      class="bg-white dark:bg-gray-900 rounded-xl border {% if is_today %}border-blue-500 ring-1 ring-blue-500{% else %}border-gray-200 dark:border-gray-800{% endif %} shadow-xs flex flex-col overflow-hidden">
 
       <!-- Day Header -->
-      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between
-        {% if is_today %}bg-blue-50/70 dark:bg-blue-900/20{% else %}bg-gray-50 dark:bg-gray-900/50{% endif %}">
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between
+        {% if is_today %}bg-blue-50/70 dark:bg-blue-950/40{% else %}bg-gray-50 dark:bg-gray-950/60{% endif %}">
         <h3 class="font-bold text-sm text-gray-900 dark:text-white capitalize">
           {{ day.name | lower }}
         </h3>
         {% if is_today %}
-        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-600 text-white">
+        <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-600 text-white">
           Today
         </span>
         {% else %}
         <span class="text-xs text-gray-500 dark:text-gray-400">
-          {{ day_slots | length }} class{{ 'es' if day_slots | length != 1 else '' }}
+          {{ day_slots | length }} class{{ 'es' if (day_slots | length) != 1 else '' }}
         </span>
         {% endif %}
       </div>
@@ -52,13 +60,14 @@
       <div class="p-4 flex-1 space-y-3">
         {% if day_slots %}
         {% for slot in day_slots %}
+        {% set instructor = slot.teacher_name or (slot.course.teacher.full_name if slot.course.teacher else None) %}
         <div
-          class="p-3.5 rounded-lg border border-gray-100 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/40 hover:border-blue-300 dark:hover:border-blue-700 transition">
+          class="p-3.5 rounded-lg border border-gray-200/70 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-950/40 hover:border-blue-300 dark:hover:border-blue-700 transition">
           <div class="flex items-center justify-between gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
             <span>{{ slot.start_time.strftime('%I:%M %p') }} – {{ slot.end_time.strftime('%I:%M %p') }}</span>
             {% if slot.room_number %}
             <span
-              class="px-2 py-0.5 rounded bg-gray-200/70 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-[11px]">
+              class="px-2 py-0.5 rounded bg-gray-200/70 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-mono text-[11px]">
               {{ slot.room_number }}
             </span>
             {% endif %}
@@ -68,9 +77,9 @@
             {{ slot.course.code }}: {{ slot.course.name }}
           </div>
 
-          {% if slot.teacher_name %}
+          {% if instructor %}
           <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Instructor: {{ slot.teacher_name }}
+            Instructor: {{ instructor }}
           </div>
           {% endif %}
         </div>

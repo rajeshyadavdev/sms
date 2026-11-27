@@ -9,11 +9,13 @@
       class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
       ← Back to {{ student.full_name }}'s Profile
     </a>
-    <div class="flex items-center gap-3 text-xs">
-      <span class="px-3 py-1 rounded-full font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
-        {{ enrollments | length }} Active Course{{ 's' if enrollments | length != 1 else '' }}
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span
+        class="px-3 py-1 rounded-full font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+        {{ enrollments | length }} Active Course{{ 's' if (enrollments | length) != 1 else '' }}
       </span>
-      <span class="px-3 py-1 rounded-full font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+      <span
+        class="px-3 py-1 rounded-full font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
         {{ total_credits }} Total Credits
       </span>
     </div>
@@ -21,8 +23,14 @@
 
   <!-- Enroll in New Course Card -->
   {% if can_manage %}
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-xs">
-    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-3">Enroll in a Course</h2>
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-xs">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white">Enroll in a Course</h2>
+      <a href="{{ url_for('main.course_catalog') }}"
+        class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+        View Full Catalog →
+      </a>
+    </div>
 
     {% if has_available_courses %}
     <form method="POST" action="{{ url_for('student.student_courses', student_id=student.id) }}"
@@ -30,9 +38,11 @@
       {{ form.hidden_tag() }}
       <div class="flex-1">
         {{ form.course_id.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
-        {{ form.course_id(class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500") }}
+        {{ form.course_id(class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-700
+        bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500") }}
       </div>
-      {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer shrink-0") }}
+      {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+      transition cursor-pointer shrink-0") }}
     </form>
     {% else %}
     <p class="text-sm text-gray-500 dark:text-gray-400">
@@ -43,18 +53,21 @@
   {% endif %}
 
   <!-- Enrolled Courses Table -->
-  <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+  <div
+    class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
       <h3 class="text-base font-bold text-gray-900 dark:text-white">Enrolled Courses</h3>
+      <span class="text-xs text-gray-500 dark:text-gray-400">Session 2026–27</span>
     </div>
 
     {% if enrollments %}
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <tr
+            class="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/60 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             <th class="py-3.5 px-6">Code</th>
-            <th class="py-3.5 px-6">Course Name</th>
+            <th class="py-3.5 px-6">Course &amp; Faculty</th>
             <th class="py-3.5 px-6">Credits</th>
             <th class="py-3.5 px-6">Enrolled On</th>
             {% if can_manage %}
@@ -62,29 +75,36 @@
             {% endif %}
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-sm">
           {% for item in enrollments %}
-          <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition">
-            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">
-              {{ item.course.code }}
+          <tr class="hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+            <td class="py-3.5 px-6 whitespace-nowrap">
+              <span
+                class="px-2.5 py-0.5 font-mono text-xs font-bold rounded bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                {{ item.course.code }}
+              </span>
             </td>
             <td class="py-3.5 px-6">
               <div class="font-semibold text-gray-900 dark:text-white">{{ item.course.name }}</div>
-              {% if item.course.description %}
-              <div class="text-xs text-gray-500 dark:text-gray-400 line-clamp-1">{{ item.course.description }}</div>
-              {% endif %}
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Faculty: {{ item.course.teacher.full_name if item.course.teacher else 'TBA' }}
+              </div>
             </td>
-            <td class="py-3.5 px-6 text-gray-700 dark:text-gray-300">{{ item.course.credits }}</td>
-            <td class="py-3.5 px-6 text-xs text-gray-500 dark:text-gray-400">
+            <td class="py-3.5 px-6 font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
+              {{ item.course.credits }}
+            </td>
+            <td class="py-3.5 px-6 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
               {{ item.enrolled_at.strftime('%d %b %Y') }}
             </td>
             {% if can_manage %}
-            <td class="py-3.5 px-6 text-right">
-              <form action="{{ url_for('student.drop_student_course', student_id=student.id, course_id=item.course.id) }}" method="POST"
-                onsubmit="return confirm('Drop {{ item.course.code }} — {{ item.course.name }}?');" class="inline">
+            <td class="py-3.5 px-6 text-right whitespace-nowrap">
+              <form
+                action="{{ url_for('student.drop_student_course', student_id=student.id, course_id=item.course.id) }}"
+                method="POST" onsubmit="return confirm('Drop {{ item.course.code }} — {{ item.course.name }}?');"
+                class="inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 border border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20 transition cursor-pointer">
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 border border-rose-200 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-800/70 dark:hover:bg-rose-900/20 transition cursor-pointer">
                   Drop Course
                 </button>
               </form>
@@ -96,8 +116,10 @@
       </table>
     </div>
     {% else %}
-    <div class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      Not enrolled in any courses yet.
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Not enrolled in any courses yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Select an active course above to begin your term
+        schedule.</p>
     </div>
     {% endif %}
   </div>

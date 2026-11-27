@@ -1,8 +1,8 @@
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from app import create_app
 from app.admin.models import AuditLog, Department, FeeStructure
-from app.auth.models import AccountStatus, User, UserRole
+from app.auth.models import Role, Status, User
 from app.course.models import Course, Enrollment, EnrollmentStatus
 from app.extensions import db
 from app.main.models import Notice, NoticeCategory, Notification
@@ -27,10 +27,10 @@ from app.teacher.models import Teacher
 app = create_app()
 
 
-def get_or_create_user(username, email, password, role, status=AccountStatus.ACTIVE):
+def get_or_create_user(username, email, password, role, status=Status.ACTIVE):
     user = User.query.filter_by(email=email).first()
     if not user:
-        user = User(username=username, email=email, role=role, account_status=status)
+        user = User(username=username, email=email, role=role, status=status)
         user.set_password(password)
         db.session.add(user)
         db.session.flush()
@@ -44,36 +44,36 @@ def seed_all():
         # ---------------------------------------------------------
         # 1. ADMIN USER
         # ---------------------------------------------------------
-        admin_email = app.config.get("ADMIN_EMAIL") or "admin@eduflow.com"
-        admin = get_or_create_user("admin", admin_email, "admin123", UserRole.ADMIN)
-        print(f"[✓] Admin ready: {admin.email} / admin123")
+        admin_email = app.config.get("ADMIN_EMAIL") or "rajeshyadav0565@gmail.com"
+        admin = get_or_create_user("admin", admin_email, "admin@123", Role.ADMIN)
+        print(f"[✓] Admin ready: {admin.email} / admin@123")
 
         # ---------------------------------------------------------
         # 2. DEPARTMENTS
         # ---------------------------------------------------------
         departments_data = [
             (
-                "CSE",
-                "Computer Science & IT",
-                "Dr. Rajeshwari Iyer",
-                "Software engineering, AI, and computing fundamentals.",
+                "SST",
+                "Social Science",
+                "Professor Mohit Singh",
+                "History, Geography, Political science .",
             ),
             (
                 "MATH",
                 "Mathematics",
-                "Dr. Arvind Kulkarni",
+                "Er. Rajesh Yadav",
                 "Pure and applied mathematics.",
             ),
             (
                 "SCI",
                 "Applied Sciences",
-                "Prof. Meenakshi Nair",
+                "Dr. Asang",
                 "Physics, Chemistry, and Laboratory Sciences.",
             ),
             (
                 "ENG",
                 "English & Humanities",
-                "Mrs. Kavita Deshmukh",
+                "Kashis Rawat",
                 "Literature, communication, and social studies.",
             ),
         ]
@@ -90,36 +90,36 @@ def seed_all():
         # ---------------------------------------------------------
         teachers_data = [
             {
-                "username": "dr_iyer",
-                "email": "iyer@eduflow.com",
+                "username": "rajesh_Yadav",
+                "email": "rajeshyadav055@gmail.com",
                 "employee_id": "EMP-2026-001",
-                "first_name": "Rajeshwari",
-                "last_name": "Iyer",
-                "department": "Computer Science & IT",
+                "first_name": "Rajesh",
+                "last_name": "Yadav",
+                "department": "Mathematic",
                 "designation": "Head of Department",
-                "qualification": "Ph.D. in Computer Science",
-                "phone": "9811001101",
+                "qualification": "B.Tech in Computer Science",
+                "phone": "8287170931",
             },
             {
-                "username": "dr_kulkarni",
-                "email": "kulkarni@eduflow.com",
+                "username": "roshan_roy",
+                "email": "roshan@gmail.com",
                 "employee_id": "EMP-2026-002",
-                "first_name": "Arvind",
-                "last_name": "Kulkarni",
+                "first_name": "Roshan",
+                "last_name": "Roy",
                 "department": "Mathematics",
                 "designation": "Senior Professor",
-                "qualification": "M.Sc., Ph.D. Mathematics",
+                "qualification": "B.Tech in Computer Science",
                 "phone": "9811001102",
             },
             {
-                "username": "prof_nair",
-                "email": "nair@eduflow.com",
+                "username": "asang",
+                "email": "asang@gmail.com",
                 "employee_id": "EMP-2026-003",
-                "first_name": "Meenakshi",
-                "last_name": "Nair",
+                "first_name": "Asang",
+                "last_name": "Sangtham",
                 "department": "Applied Sciences",
                 "designation": "Associate Professor",
-                "qualification": "M.Sc. Physics",
+                "qualification": "M.B.B.S",
                 "phone": "9811001103",
             },
         ]
@@ -127,7 +127,7 @@ def seed_all():
         teachers = {}
         for t in teachers_data:
             u = get_or_create_user(
-                t["username"], t["email"], "Teacher@123", UserRole.TEACHER
+                t["username"], t["email"], "Teacher@123", Role.TEACHER
             )
             teacher = Teacher.query.filter_by(user_id=u.id).first()
             if not teacher:
@@ -248,7 +248,7 @@ def seed_all():
         students = []
         for s in students_data:
             u = get_or_create_user(
-                s["username"], s["email"], "password123", UserRole.STUDENT
+                s["username"], s["email"], "password123", Role.STUDENT
             )
             student = Student.query.filter_by(user_id=u.id).first()
             if not student:
@@ -489,7 +489,7 @@ def seed_all():
         # 9. ASSIGNMENTS, LEAVE REQUESTS, NOTICES & NOTIFICATIONS
         # ---------------------------------------------------------
         if Assignment.query.count() == 0:
-            now_naive = datetime.now(timezone.utc).replace(tzinfo=None)
+            now_naive = datetime.now(UTC).replace(tzinfo=None)
             db.session.add_all(
                 [
                     Assignment(

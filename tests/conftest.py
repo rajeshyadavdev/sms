@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import pytest
 
 from app import create_app
-from app.auth.models import AccountStatus, User, UserRole
+from app.auth.models import Role, Status, User
 from app.course.models import Course
 from app.extensions import db
 from app.student.models import Gender, Student
@@ -26,24 +26,24 @@ def app():
         admin = User(
             username="admin_test",
             email="admin@test.com",
-            role=UserRole.ADMIN,
-            account_status=AccountStatus.ACTIVE,
+            role=Role.ADMIN,
+            status=Status.ACTIVE,
         )
         admin.set_password("admin123")
 
         t_user = User(
             username="teacher_test",
             email="teacher@test.com",
-            role=UserRole.TEACHER,
-            account_status=AccountStatus.ACTIVE,
+            role=Role.TEACHER,
+            status=Status.ACTIVE,
         )
         t_user.set_password("teacher123")
 
         s_user = User(
             username="student_test",
             email="student@test.com",
-            role=UserRole.STUDENT,
-            account_status=AccountStatus.ACTIVE,
+            role=Role.STUDENT,
+            status=Status.ACTIVE,
         )
         s_user.set_password("student123")
 

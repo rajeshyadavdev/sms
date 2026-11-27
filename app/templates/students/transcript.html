@@ -4,54 +4,69 @@
 <div class="max-w-4xl mx-auto space-y-6">
 
   <!-- Action Bar (hidden when printing) -->
-  <div class="flex items-center justify-between print:hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
     <a href="{{ url_for('student.student_grades', student_id=student.id) }}"
       class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
-      ← Back to Grades
+      ← Back to Grades &amp; Marks
     </a>
     <button type="button" onclick="window.print()"
-      class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 dark:bg-blue-600 dark:hover:bg-blue-700 transition cursor-pointer">
-      🖨️ Print Transcript
+      class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 dark:bg-blue-600 dark:hover:bg-blue-700 shadow-xs transition cursor-pointer">
+      🖨️ Print Official Transcript
     </button>
   </div>
 
   <!-- Official Transcript Document Card -->
   <div
-    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 sm:p-10 shadow-xs space-y-8">
+    class="bg-white dark:bg-gray-900 print:bg-white rounded-2xl border border-gray-200 dark:border-gray-800 print:border-gray-300 p-6 sm:p-10 shadow-xs print:shadow-none space-y-8">
 
     <!-- Institution Header -->
     <div
-      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-200 dark:border-gray-700">
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-200 dark:border-gray-800 print:border-gray-300">
       <div>
-        <div class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">EduFlow Campus Portal
+        <div class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 print:text-blue-700">
+          EduFlow Campus Portal
         </div>
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mt-1">Official Academic Transcript</h2>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white print:text-black mt-1">
+          Official Academic Transcript
+        </h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600 mt-0.5">
+          Admission No: <span class="font-mono font-semibold">{{ student.admission_number }}</span>
+        </p>
       </div>
-      <div class="text-left sm:text-right">
-        <div class="text-xs text-gray-500 dark:text-gray-400">Cumulative GPA (10.0 Scale)</div>
-        <div class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">{{ cgpa }}</div>
+      <div
+        class="text-left sm:text-right bg-blue-50/70 dark:bg-blue-950/30 print:bg-gray-50 px-4 py-3 rounded-xl border border-blue-100 dark:border-blue-900/50 print:border-gray-200">
+        <div
+          class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 print:text-gray-600">
+          Cumulative GPA (10.0 Scale)
+        </div>
+        <div class="text-3xl font-extrabold text-blue-600 dark:text-blue-400 print:text-black mt-0.5">
+          {{ "%.2f"|format(cgpa) }}
+        </div>
       </div>
     </div>
 
     <!-- Student Particulars -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg">
+    <div
+      class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-gray-50 dark:bg-gray-950/50 print:bg-gray-50 p-4 rounded-xl border border-gray-200/70 dark:border-gray-800 print:border-gray-200">
       <div>
-        <div class="text-xs text-gray-500 dark:text-gray-400">Student Name</div>
-        <div class="font-bold text-gray-900 dark:text-white mt-0.5">{{ student.full_name }}</div>
+        <div class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">Student Name</div>
+        <div class="font-bold text-gray-900 dark:text-white print:text-black mt-0.5">{{ student.full_name }}</div>
       </div>
       <div>
-        <div class="text-xs text-gray-500 dark:text-gray-400">Roll Number</div>
-        <div class="font-mono font-semibold text-gray-900 dark:text-white mt-0.5">{{ student.roll_number }}</div>
+        <div class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">Roll Number</div>
+        <div class="font-mono font-semibold text-gray-900 dark:text-white print:text-black mt-0.5">{{
+          student.roll_number }}</div>
       </div>
       <div>
-        <div class="text-xs text-gray-500 dark:text-gray-400">Class / Section</div>
-        <div class="font-semibold text-gray-900 dark:text-white mt-0.5">
+        <div class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">Class / Section</div>
+        <div class="font-semibold text-gray-900 dark:text-white print:text-black mt-0.5">
           {{ student.grade_level }}{% if student.section %} ({{ student.section }}){% endif %}
         </div>
       </div>
       <div>
-        <div class="text-xs text-gray-500 dark:text-gray-400">Credits Earned</div>
-        <div class="font-semibold text-gray-900 dark:text-white mt-0.5">{{ total_credits }} Credits</div>
+        <div class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">Credits Earned</div>
+        <div class="font-semibold text-gray-900 dark:text-white print:text-black mt-0.5">{{ total_credits }} Credits
+        </div>
       </div>
     </div>
 
@@ -59,12 +74,20 @@
     {% if terms %}
     {% for term_name, term_records in terms.items() %}
     <div class="space-y-3">
-      <h3 class="text-sm font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">{{ term_name }}</h3>
-      <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-gray-800 dark:text-gray-200 print:text-black">
+          {{ term_name }}
+        </h3>
+        <span class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">
+          {{ term_records | length }} course{{ 's' if (term_records | length) != 1 else '' }}
+        </span>
+      </div>
+
+      <div class="overflow-x-auto border border-gray-200 dark:border-gray-800 print:border-gray-300 rounded-xl">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr
-              class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">
+              class="bg-gray-50 dark:bg-gray-950/60 print:bg-gray-100 border-b border-gray-200 dark:border-gray-800 print:border-gray-300 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 print:text-gray-700">
               <th class="py-2.5 px-4">Code</th>
               <th class="py-2.5 px-4">Course Title</th>
               <th class="py-2.5 px-4">Type</th>
@@ -74,19 +97,34 @@
               <th class="py-2.5 px-4 text-right">Points</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800 print:divide-gray-200">
             {% for rec in term_records %}
             <tr>
-              <td class="py-2.5 px-4 font-mono text-xs font-semibold text-gray-700 dark:text-gray-300">{{
-                rec.course.code }}</td>
-              <td class="py-2.5 px-4 font-medium text-gray-900 dark:text-white">{{ rec.course.name }}</td>
-              <td class="py-2.5 px-4 text-xs capitalize text-gray-500 dark:text-gray-400">{{ rec.assessment_type.value |
-                lower }}</td>
-              <td class="py-2.5 px-4 text-gray-700 dark:text-gray-300">{{ rec.course.credits }}</td>
-              <td class="py-2.5 px-4 font-mono text-xs text-gray-700 dark:text-gray-300">{{ rec.percentage }}%</td>
-              <td class="py-2.5 px-4 font-bold text-gray-900 dark:text-white">{{ rec.letter_grade }}</td>
-              <td class="py-2.5 px-4 text-right font-mono text-xs text-gray-700 dark:text-gray-300">{{ rec.grade_points
-                }}</td>
+              <td
+                class="py-2.5 px-4 font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 print:text-black whitespace-nowrap">
+                {{ rec.course.code }}
+              </td>
+              <td class="py-2.5 px-4 font-medium text-gray-900 dark:text-white print:text-black">
+                {{ rec.course.name }}
+              </td>
+              <td
+                class="py-2.5 px-4 text-xs capitalize text-gray-500 dark:text-gray-400 print:text-gray-600 whitespace-nowrap">
+                {{ rec.assessment_type.value | lower }}
+              </td>
+              <td class="py-2.5 px-4 text-gray-700 dark:text-gray-300 print:text-black whitespace-nowrap">
+                {{ rec.course.credits }}
+              </td>
+              <td
+                class="py-2.5 px-4 font-mono text-xs text-gray-700 dark:text-gray-300 print:text-black whitespace-nowrap">
+                {{ rec.percentage }}%
+              </td>
+              <td class="py-2.5 px-4 font-bold text-gray-900 dark:text-white print:text-black whitespace-nowrap">
+                {{ rec.letter_grade }}
+              </td>
+              <td
+                class="py-2.5 px-4 text-right font-mono text-xs text-gray-700 dark:text-gray-300 print:text-black whitespace-nowrap">
+                {{ rec.grade_points }}
+              </td>
             </tr>
             {% endfor %}
           </tbody>
@@ -94,10 +132,26 @@
       </div>
     </div>
     {% endfor %}
+
+    <!-- Official Verification Footer -->
+    <div
+      class="pt-6 border-t border-gray-200 dark:border-gray-800 print:border-gray-300 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">
+      <div>
+        <p class="font-semibold text-gray-700 dark:text-gray-300 print:text-black">Grading Scale (10.0 Points)</p>
+        <p class="mt-0.5">A+ (10) • A (9) • B+ (8) • B (7) • C (6) • D (5) • F (0)</p>
+      </div>
+      <div class="sm:text-right">
+        <div class="w-40 border-b border-gray-400 dark:border-gray-600 mb-1 hidden print:block"></div>
+        <p class="font-semibold text-gray-700 dark:text-gray-300 print:text-black">Office of the Registrar</p>
+        <p>System-Generated Academic Record</p>
+      </div>
+    </div>
     {% else %}
-    <p class="text-sm text-center text-gray-500 dark:text-gray-400 py-6">
-      No graded courses available to generate a transcript yet.
-    </p>
+    <div class="p-10 text-center">
+      <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">No graded courses available yet</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Once exam or assessment grades are posted, your official
+        CGPA transcript will appear here.</p>
+    </div>
     {% endif %}
 
   </div>

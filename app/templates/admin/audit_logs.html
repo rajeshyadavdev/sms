@@ -1,28 +1,85 @@
-<!-- app/templates/admin/audit_logs.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
-  <table class="w-full text-left border-collapse text-sm">
-    <thead>
-      <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-xs font-semibold uppercase text-gray-500">
-        <th class="py-3.5 px-6">Timestamp (UTC)</th>
-        <th class="py-3.5 px-6">Admin</th>
-        <th class="py-3.5 px-6">Action</th>
-        <th class="py-3.5 px-6">Target & Details</th>
-      </tr>
-    </thead>
-    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-      {% for log in logs %}
-      <tr>
-        <td class="py-3.5 px-6 font-mono text-xs text-gray-500 whitespace-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-        <td class="py-3.5 px-6 font-medium text-gray-900 dark:text-white">{{ log.actor.username if log.actor else 'System' }}</td>
-        <td class="py-3.5 px-6"><span class="px-2 py-0.5 text-xs font-bold rounded bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">{{ log.action }}</span></td>
-        <td class="py-3.5 px-6 text-xs text-gray-600 dark:text-gray-300">{{ log.target or '' }}{% if log.details %} — {{ log.details }}{% endif %}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="4" class="p-6 text-center text-gray-500">No audit logs recorded yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div
+  class="max-w-5xl mx-auto bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden">
+  <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+    <h2 class="text-sm font-bold text-gray-900 dark:text-white">Administrative Activity Trail</h2>
+    {% if pagination %}
+    <span class="text-xs text-gray-500 dark:text-gray-400">
+      Total: <strong class="text-gray-800 dark:text-gray-200">{{ pagination.total }}</strong> events
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-sm">
+      <thead>
+        <tr
+          class="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/60 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <th class="py-3.5 px-6">Timestamp (UTC)</th>
+          <th class="py-3.5 px-6">Admin</th>
+          <th class="py-3.5 px-6">Action</th>
+          <th class="py-3.5 px-6">Target &amp; Details</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+        {% for log in logs %}
+        {% set action_style =
+        'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' if ('CREATED' in log.action or
+        'APPROVED' in log.action)
+        else ('bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' if ('DELETED' in log.action or 'REJECTED'
+        in log.action)
+        else 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300')
+        %}
+        <tr class="hover:bg-gray-50/70 dark:hover:bg-gray-800/40 transition">
+          <td class="py-3.5 px-6 font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+            {{ log.created_at.strftime('%Y-%m-%d %H:%M') }}
+          </td>
+          <td class="py-3.5 px-6 font-semibold text-gray-900 dark:text-white whitespace-nowrap">
+            {{ log.actor.username if log.actor else 'System' }}
+          </td>
+          <td class="py-3.5 px-6 whitespace-nowrap">
+            <span class="px-2.5 py-0.5 text-[11px] font-bold tracking-wide rounded-md {{ action_style }}">
+              {{ log.action }}
+            </span>
+          </td>
+          <td class="py-3.5 px-6 text-xs text-gray-600 dark:text-gray-300">
+            <span class="font-medium text-gray-800 dark:text-gray-200">{{ log.target or '' }}</span>{% if log.details %}
+            — {{ log.details }}{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="p-10 text-center text-sm text-gray-500 dark:text-gray-400">
+            No audit logs recorded yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination and pagination.pages > 1 %}
+  <div
+    class="px-6 py-3.5 border-t border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-950/40 flex items-center justify-between text-xs">
+    <span class="text-gray-500 dark:text-gray-400">
+      Page <strong>{{ pagination.page }}</strong> of <strong>{{ pagination.pages }}</strong>
+    </span>
+    <div class="flex items-center gap-2">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for('admin.audit_logs', page=pagination.prev_num) }}"
+        class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium transition">
+        ← Previous
+      </a>
+      {% endif %}
+      {% if pagination.has_next %}
+      <a href="{{ url_for('admin.audit_logs', page=pagination.next_num) }}"
+        class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium transition">
+        Next →
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
