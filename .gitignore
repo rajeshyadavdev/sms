@@ -26,9 +26,10 @@ tailwindcss
 tailwindcss-*
 node_modules/
 
-# User-Uploaded Media (keep default.jpg tracked!)
-app/static/uploads/avatars/*
-!app/static/uploads/avatars/default.jpg
+# User-Uploaded Media (keep default.jpg & .gitkeep tracked!)
+app/static/upload/avatars/*
+!app/static/upload/avatars/default.jpg
+!app/static/upload/avatars/.gitkeep
 app/static/upload/assignments/*
 !app/static/upload/assignments/.gitkeep
 
