@@ -15,4 +15,7 @@ RUN mkdir -p instance app/static/uploads/avatars app/static/upload/assignments
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "flask db upgrade && gunicorn --workers 1 --threads 2 --timeout 120 -b 0.0.0.0:${PORT:-8000} run:app"]
+ENV MALLOC_ARENA_MAX=2 \
+    PYTHONMALLOC=malloc
+
+CMD ["sh", "-c", "flask db upgrade; exec gunicorn --workers 1 --threads 1 --timeout 120 --max-requests 300 --max-requests-jitter 50 -b 0.0.0.0:${PORT:-8000} run:app"]
