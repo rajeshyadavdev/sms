@@ -42,7 +42,7 @@ def seed_all():
         print("Seeding EduFlow database...")
 
         # ---------------------------------------------------------
-        # 1. ADMIN USER
+        # 1. ADMIN USER - agar pehle se hai to dobara nahi banega
         # ---------------------------------------------------------
         admin_email = app.config.get("ADMIN_EMAIL") or "rajeshyadav0565@gmail.com"
         admin = get_or_create_user("admin", admin_email, "admin@123", Role.ADMIN)
@@ -574,8 +574,8 @@ def seed_all():
 
         print("\n✅ All EduFlow data seeded successfully!")
         print("-----------------------------------------")
-        print(f"Admin Login   : {admin.email} / admin123")
-        print("Teacher Login : iyer@eduflow.com / Teacher@123")
+        print(f"Admin Login   : {admin.email} / admin@123")
+        print("Teacher Login : rajeshyadav055@gmail.com / Teacher@123")
         print("Student Login : rahul@eduflow.com / password123")
         print("-----------------------------------------")
 

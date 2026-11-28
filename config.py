@@ -1,6 +1,10 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 BASE_DIR = Path(__file__).resolve().parent
 os.makedirs(BASE_DIR / "instance", exist_ok=True)
 os.makedirs(BASE_DIR / "app" / "static" / "uploads" / "avatars", exist_ok=True)
@@ -33,6 +37,13 @@ class Config:
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER")
+    MAIL_TIMEOUT = 10
+
+    # Cloudinary
+    CLOUD_NAME = (os.getenv("CLOUDINARY_CLOUD_NAME"),)
+    CLOUD_API_KEY = (os.getenv("CLOUDINARY_API_KEY"),)
+    CLOUD_API_SECRET = (os.getenv("CLOUDINARY_API_SECRET"),)
+    CLOUD_SECURE = True
 
 
 class DevelopmentConfig(Config):

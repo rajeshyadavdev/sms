@@ -1,10 +1,9 @@
-import os
 import secrets
 import threading
 
+import cloudinary.uploader
 from flask import current_app, url_for
 from flask_mail import Message
-from PIL import Image
 
 from app.extensions import mail
 
@@ -67,25 +66,26 @@ def send_password_reset_email(user):
 
 
 def save_avatar(form_picture, old_avatar=None):
+    # Purana avatar Cloudinary se delete karein
+    if old_avatar and "res.cloudinary.com" in old_avatar:
+        try:
+            # URL se public_id nikalna (e.g., 'sms_avatars/a1b2c3d4...')
+            public_id = "sms_avatars/" + old_avatar.rsplit("/", 1)[-1].split(".")[0]
+            cloudinary.uploader.destroy(public_id)
+        except Exception:
+            ...  # Agar delete fail bhi ho toh naya upload rukna nahi chahiye
+
     random_hex = secrets.token_hex(8)
-    _, f_ext = os.path.splitext(form_picture.filename)
-    ext = f_ext.lower()
-    picture_fn = random_hex + ext
 
-    upload_dir = os.path.join(current_app.root_path, "static", "uploads", "avatars")
-    os.makedirs(upload_dir, exist_ok=True)
-    picture_path = os.path.join(upload_dir, picture_fn)
+    # Cloudinary par upload aur auto-resize (256x256)
+    upload_result = cloudinary.uploader.upload(
+        form_picture,
+        folder="sms_avatars",
+        public_id=random_hex,
+        transformation=[
+            {"width": 256, "height": 256, "crop": "fill", "gravity": "face"}
+        ],
+        resource_type="image",
+    )
 
-    img = Image.open(form_picture)
-    if ext in (".jpg", ".jpeg") and img.mode in ("RGBA", "P"):
-        img = img.convert("RGB")
-    img.thumbnail((256, 256))
-    img.save(picture_path)
-
-    # Remove previous custom avatar so disk stays clean
-    if old_avatar and old_avatar != "default.jpg":
-        old_path = os.path.join(upload_dir, old_avatar)
-        if os.path.exists(old_path):
-            os.remove(old_path)
-
-    return picture_fn
+    return upload_result.get("secure_url")

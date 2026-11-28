@@ -1,3 +1,4 @@
+import cloudinary
 from flask import Flask
 
 from app.core.errors import register_error_handlers
@@ -17,7 +18,15 @@ def create_app(config_name="development"):
     mail.init_app(app)
     csrf.init_app(app)
     register_error_handlers(app)
-    
+
+    # Cloudinary initialize karein
+    cloudinary.config(
+        cloud_name=app.config["CLOUD_NAME"],
+        api_key=app.config["CLOUD_API_KEY"],
+        api_secret=app.config["CLOUD_API_SECRET"],
+        secure=app.config["CLOUD_SECURE"],
+    )
+
     from flask_login import current_user
 
     from app.main.models import Notification
@@ -25,10 +34,11 @@ def create_app(config_name="development"):
     @app.context_processor
     def inject_unread_notifications():
         if current_user.is_authenticated:
-            count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+            count = Notification.query.filter_by(
+                user_id=current_user.id, is_read=False
+            ).count()
             return {"unread_notifications_count": count}
         return {"unread_notifications_count": 0}
-
 
     from app.admin.models import AuditLog, Department, FeeStructure  # noqa: F401
     from app.auth import User

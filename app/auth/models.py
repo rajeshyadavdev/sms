@@ -75,10 +75,19 @@ class User(UserMixin, db.Model):
     def check_password(self, raw_password):
         return check_password_hash(self.password_hash, raw_password)
 
+    from flask import url_for
+
+
     @property
     def avatar_url(self):
-        filename = self.image_file or "default.jpg"
-        return url_for("static", filename=f"uploads/avatars/{filename}")
+        # Agar Cloudinary ka full URL save hai toh seedha wahi return karein
+        if self.image_file and self.image_file.startswith(("http://", "https://")):
+            return self.image_file
+
+        # Warna purana local default.jpg path return karein
+        return url_for(
+            "static", filename=f"uploads/avatars/{self.image_file or 'default.jpg'}"
+        )
 
     # Role helper properties for routes and Jinja2 templates
     @property
