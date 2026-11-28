@@ -38,7 +38,7 @@ class AuthService:
             username=username,
             email=email,
             role=role,
-            account_status=Status.PENDING,
+            status=Status.PENDING,
         )
         user.set_password(password)
 
@@ -70,7 +70,7 @@ class AuthService:
         if user.status == Status.ACTIVE:
             return False
 
-        user.account_status = Status.ACTIVE
+        user.status = Status.ACTIVE
         db.session.commit()
         return True
 
@@ -86,7 +86,7 @@ class AuthService:
         if not user:
             return "NOT_FOUND"
 
-        if user.account_status == Status.ACTIVE:
+        if user.status == Status.ACTIVE:
             return "ALREADY_ACTIVE"
 
         try:
@@ -165,8 +165,8 @@ class AuthService:
         user = AuthService.verify_reset_token(token)
         user.set_password(new_password)
 
-        if user.account_status == Status.PENDING:
-            user.account_status = Status.ACTIVE
+        if user.status == Status.PENDING:
+            user.status = Status.ACTIVE
 
         db.session.commit()
         return user

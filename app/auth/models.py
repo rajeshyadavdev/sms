@@ -99,15 +99,15 @@ class User(UserMixin, db.Model):
 
     @property
     def is_account_active(self):
-        return self.account_status == Status.ACTIVE
+        return self.status == Status.ACTIVE
 
     @property
     def is_account_suspended(self):
-        return self.account_status == Status.SUSPENDED
+        return self.status == Status.SUSPENDED
 
     @property
     def is_account_pending(self):
-        return self.account_status == Status.PENDING
+        return self.status == Status.PENDING
 
     # Token generation (works for both email verification & password reset)
     def get_token(self, salt):
