@@ -19,6 +19,8 @@ MarkupSafe==3.0.4
 packaging==26.4
 pillow==13.0.0
 pluggy==1.7.0
+psycopg==3.3.9
+psycopg-binary==3.3.9
 psycopg2-binary==2.9.13
 Pygments==2.21.0
 pytailwindcss==0.4.2
