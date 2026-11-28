@@ -1,11 +1,23 @@
 import os
 import secrets
+import threading
 
 from flask import current_app, url_for
 from flask_mail import Message
 from PIL import Image
 
 from app.extensions import mail
+
+
+def _send_in_background(app, msg):
+    # Email alag thread me jayega, isliye request nahi rukegi
+    with app.app_context():
+        try:
+            mail.send(msg)
+            print(f"Email sent to {msg.recipients}")
+        except Exception as e:
+            # Email fail bhi hua to app nahi giregi
+            print(f"Email failed: {e}")
 
 
 def _send_token_email(user, subject, salt, endpoint, body_intro, expires_text):
@@ -24,7 +36,12 @@ def _send_token_email(user, subject, salt, endpoint, body_intro, expires_text):
         f"This link will expire in {expires_text}.\n"
         f"If you did not make this request, please ignore this email."
     )
-    mail.send(msg)
+    # Yahi asli jugaad hai - mail.send() seedha nahi, thread me chalega
+    thread = threading.Thread(
+        target=_send_in_background, args=(current_app._get_current_object(), msg)
+    )
+    thread.daemon = True
+    thread.start()
 
 
 def send_account_verification_email(user):
