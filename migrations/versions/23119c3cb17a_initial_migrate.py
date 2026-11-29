@@ -1,8 +1,8 @@
 """initial migrate
 
-Revision ID: a519eb586bd1
+Revision ID: 23119c3cb17a
 Revises: 
-Create Date: 2026-11-28 15:57:04.978149
+Create Date: 2026-11-29 17:16:53.566727
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'a519eb586bd1'
+revision = '23119c3cb17a'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -102,8 +102,8 @@ def upgrade():
     sa.Column('roll_number', sa.String(length=30), nullable=False),
     sa.Column('admission_number', sa.String(length=30), nullable=False),
     sa.Column('admission_date', sa.Date(), nullable=False),
-    sa.Column('grade_level', sa.String(length=20), nullable=False),
-    sa.Column('section', sa.String(length=10), nullable=True),
+    sa.Column('grade_level', sa.Enum('NURSERY', 'LKG', 'UKG', 'CLASS_1', 'CLASS_2', 'CLASS_3', 'CLASS_4', 'CLASS_5', 'CLASS_6', 'CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12', name='gradelevel'), nullable=False),
+    sa.Column('section', sa.Enum('SECTION_A', 'SECTION_B', 'SECTION_C', 'SECTION_D', 'SECTION_E', 'SECTION_F', 'SECTION_G', 'SECTION_H', name='section'), nullable=True),
     sa.Column('first_name', sa.String(length=50), nullable=False),
     sa.Column('last_name', sa.String(length=50), nullable=False),
     sa.Column('date_of_birth', sa.Date(), nullable=False),
@@ -111,7 +111,7 @@ def upgrade():
     sa.Column('phone', sa.String(length=20), nullable=True),
     sa.Column('address', sa.Text(), nullable=True),
     sa.Column('guardian_name', sa.String(length=100), nullable=False),
-    sa.Column('guardian_relation', sa.String(length=30), nullable=False),
+    sa.Column('guardian_relation', sa.Enum('FATHER', 'MOTHER', 'BROTHER', 'SISTER', 'GRANDFATHER', 'GRANDMOTHER', 'UNCLE', 'AUNT', 'LOCAL_GUARDIAN', 'OTHER', name='guardianrelation'), nullable=False),
     sa.Column('guardian_phone', sa.String(length=20), nullable=False),
     sa.Column('guardian_email', sa.String(length=120), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),

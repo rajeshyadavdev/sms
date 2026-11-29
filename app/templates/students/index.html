@@ -163,8 +163,8 @@
               </span>
             </td>
             <td class="py-3.5 px-5 text-gray-700 dark:text-gray-300 whitespace-nowrap">
-              {{ student.grade_level }}{% if student.section %} <span class="text-gray-400">•</span> Sec {{
-              student.section }}{% endif %}
+              {{ student.grade_level.value }}{% if student.section %} <span class="text-gray-400">•</span> Section {{
+              student.section.value }}{% endif %}
             </td>
             <td class="py-3.5 px-5">
               <div class="font-medium text-gray-900 dark:text-white">{{ student.guardian_name }}</div>

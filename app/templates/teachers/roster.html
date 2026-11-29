@@ -58,7 +58,7 @@
               </div>
             </td>
             <td class="py-3.5 px-6 text-gray-700 dark:text-gray-300 whitespace-nowrap">
-              {{ enr.student.grade_level }}{% if enr.student.section %} (Sec {{ enr.student.section }}){% endif %}
+              {{ enr.student.grade_level.value }}{% if enr.student.section %} (Sec {{ enr.student.section.value }}){% endif %}
             </td>
             <td class="py-3.5 px-6 text-right whitespace-nowrap space-x-1.5">
               <a href="{{ url_for('student.student_attendance', student_id=enr.student.id) }}"

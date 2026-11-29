@@ -60,7 +60,7 @@
       <div>
         <div class="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">Class / Section</div>
         <div class="font-semibold text-gray-900 dark:text-white print:text-black mt-0.5">
-          {{ student.grade_level }}{% if student.section %} ({{ student.section }}){% endif %}
+          {{ student.grade_level.value }}{% if student.section %} ({{ student.section.value }}){% endif %}
         </div>
       </div>
       <div>
