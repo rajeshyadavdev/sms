@@ -2,11 +2,11 @@
 
 **EduFlow** is a full-stack, role-based **Campus & Student Management System** built with **Flask**, **SQLAlchemy**, and **Tailwind CSS v4**. Designed around a strict **5-layer enterprise architecture** (`Models → Repositories → Services → Forms → Routes`), it unifies student enrollment, bulk CSV onboarding, weekly timetables, attendance tracking, assignment workflows, credit-weighted CGPA transcripts, leave approvals, and fee ledgers into a single responsive web application with Light & Dark mode support.
 
-[![EduFlow CI](https://github.com)](https://github.com)
-![Tests](https://shields.io)
-![Python 3.13+](https://shields.io)
-![Flask 3](https://shields.io)
-![Tailwind CSS v4](https://shields.io)
+[![EduFlow CI](https://github.com/rajeshyadavdev/sms/actions/workflows/ci.yml/badge.svg)](https://github.com/rajeshyadavdev/sms/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/tests-58%20passed-brightgreen)
+![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white)
+![Flask 3](https://img.shields.io/badge/flask-3.x-000000?logo=flask&logoColor=white)
+![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwind-css&logoColor=white)
 
 
 
