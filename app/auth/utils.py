@@ -1,7 +1,9 @@
 import secrets
+import smtplib
 import threading
 
 import cloudinary.uploader
+from cloudinary.exceptions import Error as CloudinaryError
 from flask import current_app, url_for
 from flask_mail import Message
 
@@ -13,10 +15,10 @@ def _send_in_background(app, msg):
     with app.app_context():
         try:
             mail.send(msg)
-            print(f"Email sent to {msg.recipients}")
-        except Exception as e:
+            current_app.logger.info(f"Email sent to {msg.recipients}")
+        except (smtplib.SMTPException, OSError) as e:
             # Email fail bhi hua to app nahi giregi
-            print(f"Email failed: {e}")
+            current_app.logger.error(f"Email failed: {e}")
 
 
 def _send_token_email(user, subject, salt, endpoint, body_intro, expires_text):
@@ -72,8 +74,9 @@ def save_avatar(form_picture, old_avatar=None):
             # URL se public_id nikalna (e.g., 'sms_avatars/a1b2c3d4...')
             public_id = "sms_avatars/" + old_avatar.rsplit("/", 1)[-1].split(".")[0]
             cloudinary.uploader.destroy(public_id)
-        except Exception:
-            ...  # Agar delete fail bhi ho toh naya upload rukna nahi chahiye
+        except CloudinaryError as e:
+            # Agar delete fail bhi ho toh naya upload rukna nahi chahiye
+            current_app.logger.error(f"Cloudinary upload failed: {e}")
 
     random_hex = secrets.token_hex(8)
 
@@ -82,10 +85,18 @@ def save_avatar(form_picture, old_avatar=None):
         form_picture,
         folder="sms_avatars",
         public_id=random_hex,
-        transformation=[
-            {"width": 256, "height": 256, "crop": "fill", "gravity": "face"}
-        ],
+        overwrite=True,
         resource_type="image",
+        transformation=[
+            {
+                "width": 300,
+                "height": 300,
+                "crop": "fill",
+                "gravity": "face:center",
+                "quality": "auto",
+                "fetch_format": "auto",
+            }
+        ],
     )
 
     return upload_result.get("secure_url")

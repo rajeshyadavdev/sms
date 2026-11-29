@@ -7,6 +7,7 @@ from itsdangerous import URLSafeTimedSerializer as Serializer
 from itsdangerous.exc import BadData
 from werkzeug.security import check_password_hash, generate_password_hash
 
+
 from app.extensions import db
 
 
@@ -76,7 +77,6 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, raw_password)
 
     from flask import url_for
-
 
     @property
     def avatar_url(self):

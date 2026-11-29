@@ -9,50 +9,57 @@ from wtforms import (
     SubmitField,
     ValidationError,
 )
-from wtforms.validators import DataRequired, Email, EqualTo, Length
+from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp
 
 from app.auth.models import User
 
 
 class RegisterForm(FlaskForm):
     username = StringField(
-        "Username", validators=[DataRequired(message="Username is required.")]
+        "Username",
+        validators=[
+            DataRequired(message="Username is required."),
+            Length(
+                min=3, max=30, message="Username must be between 3 and 30 characters."
+            ),
+            Regexp(
+                r"^[A-Za-z0-9_.-]+$",
+                message="Username can only contain letters, numbers, dots, underscores, and hyphens (no @ or spaces).",
+            ),
+        ],
     )
     email = EmailField(
         "Email Address",
-        validators=[DataRequired(message="Email is required."), Email()],
+        validators=[
+            DataRequired(message="Email is required."),
+            Email(message="Please enter a valid email address."),
+            Length(max=120),
+        ],
     )
     password = PasswordField(
-        "Password", validators=[DataRequired(message="Password is required.")]
+        "Password",
+        validators=[
+            DataRequired(message="Password is required."),
+            Length(min=8, message="Password must be at least 8 characters long."),
+        ],
     )
     confirm_password = PasswordField(
-        "Confirm Paasword",
-        validators=[DataRequired(EqualTo("password", message="Passwords must match."))],
+        "Confirm Password",
+        validators=[
+            DataRequired(message="Please confirm your password."),
+            EqualTo("password", message="Passwords must match."),
+        ],
     )
     submit = SubmitField("Register")
-
-    # Custom validator to check if username is already taken
-    def validate_username(self, username):
-        user = User.query.filter_by(username=username.data).first()
-        if user:
-            raise ValidationError(
-                "That username is already taken. Please choose another."
-            )
-        else:
-            pass
-
-    # Custom validator to check if email is already registered
-    def validate_email(self, email):
-        user = User.query.filter_by(email=email.data).first()
-        if user:
-            raise ValidationError("That email is already registered.")
-        else:
-            pass
 
 
 class LoginForm(FlaskForm):
     username = StringField(
-        "Username", validators=[DataRequired(message="Username is required.")]
+        "Email or Username",
+        validators=[
+            DataRequired(message="Username is required."),
+            Length(min=2, max=120),
+        ],
     )
     password = PasswordField(
         "Password", validators=[DataRequired(message="Password is required.")]

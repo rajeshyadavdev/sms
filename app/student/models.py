@@ -14,6 +14,48 @@ class Gender(enum.Enum):
     OTHER = "OTHER"
 
 
+class GradeLevel(enum.Enum):
+    NURSERY = "Nursery"
+    LKG = "LKG"
+    UKG = "UKG"
+    CLASS_1 = "Class 1"
+    CLASS_2 = "Class 2"
+    CLASS_3 = "Class 3"
+    CLASS_4 = "Class 4"
+    CLASS_5 = "Class 5"
+    CLASS_6 = "Class 6"
+    CLASS_7 = "Class 7"
+    CLASS_8 = "Class 8"
+    CLASS_9 = "Class 9"
+    CLASS_10 = "Class 10"
+    CLASS_11 = "Class 11"
+    CLASS_12 = "Class 12"
+
+
+class Section(enum.Enum):
+    SECTION_A = "A"
+    SECTION_B = "B"
+    SECTION_C = "C"
+    SECTION_D = "D"
+    SECTION_E = "E"
+    SECTION_F = "F"
+    SECTION_G = "G"
+    SECTION_H = "H"
+
+
+class GuardianRelation(enum.Enum):
+    FATHER = "Father"
+    MOTHER = "Mother"
+    BROTHER = "Brother"
+    SISTER = "Sister"
+    GRANDFATHER = "Grandfather"
+    GRANDMOTHER = "Grandmother"
+    UNCLE = "Uncle"
+    AUNT = "Aunt"
+    LOCAL_GUARDIAN = "Local Guardian"
+    OTHER = "Other"
+
+
 class Student(db.Model):
     __tablename__ = "students"
 
@@ -29,10 +71,9 @@ class Student(db.Model):
         db.Date, nullable=False, default=lambda: datetime.now(UTC).date()
     )
     grade_level = db.Column(
-        db.String(20), nullable=False
+        db.Enum(GradeLevel), nullable=False
     )  # e.g., "Grade 10", "B.Tech Sem 3"
-    section = db.Column(db.String(10), nullable=True)  # e.g., "A", "B"
-    # department_id = db.Column(db.Integer, db.ForeignKey("departments.id"), nullable=True)  # Optional if you add Department later
+    section = db.Column(db.Enum(Section), nullable=True)  # e.g., "A", "B"
 
     # Personal Details
     first_name = db.Column(db.String(50), nullable=False)
@@ -44,7 +85,9 @@ class Student(db.Model):
 
     # Guardian / Emergency Contact
     guardian_name = db.Column(db.String(100), nullable=False)
-    guardian_relation = db.Column(db.String(30), nullable=False, default="Parent")
+    guardian_relation = db.Column(
+        db.Enum(GuardianRelation), nullable=False, default="Parent"
+    )
     guardian_phone = db.Column(db.String(20), nullable=False)
     guardian_email = db.Column(db.String(120), nullable=True)
 

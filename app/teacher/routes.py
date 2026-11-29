@@ -8,7 +8,6 @@ from app.teacher.services import TeacherError, TeacherService
 
 teacher_bp = Blueprint("teacher", __name__, url_prefix="/teachers")
 
-
 @teacher_bp.route("/me", methods=["GET"])
 @login_required
 def get_my_profile():
@@ -27,7 +26,6 @@ def get_my_profile():
         badge="Faculty Portal",
         endpoint="/teachers/me",
     )
-
 
 @teacher_bp.route("/me/courses", methods=["GET"])
 @login_required
@@ -48,7 +46,6 @@ def get_my_courses():
         endpoint="/teachers/me/courses",
     )
 
-
 @teacher_bp.route("/courses/<int:course_id>/students", methods=["GET"])
 @login_required
 def course_roster(course_id):
@@ -67,7 +64,6 @@ def course_roster(course_id):
         badge="Class Roster",
         endpoint=f"/teachers/courses/{course.id}/students",
     )
-
 
 @teacher_bp.route("/courses/<int:course_id>/attendance", methods=["GET", "POST"])
 @login_required
@@ -115,7 +111,6 @@ def bulk_course_attendance(course_id):
         endpoint=f"/teachers/courses/{course.id}/attendance",
     )
 
-
 @teacher_bp.route("/courses/<int:course_id>/assignments", methods=["GET", "POST"])
 @login_required
 def course_assignments(course_id):
@@ -154,7 +149,6 @@ def course_assignments(course_id):
         endpoint=f"/teachers/courses/{course.id}/assignments",
     )
 
-
 @teacher_bp.route("/assignments/<int:assignment_id>/submissions", methods=["GET"])
 @login_required
 def view_assignment_submissions(assignment_id):
@@ -176,7 +170,6 @@ def view_assignment_submissions(assignment_id):
         badge="Grade Work",
         endpoint=f"/teachers/assignments/{assignment.id}/submissions",
     )
-
 
 @teacher_bp.route("/submissions/<int:submission_id>/grade", methods=["POST"])
 @login_required

@@ -1,4 +1,7 @@
+import smtplib
+
 from flask import current_app
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.models import Role, Status, User
@@ -28,18 +31,24 @@ class AuthService:
 
         if UserRepository.get_by_username(username):
             raise AuthError("That username is already taken.")
+
         if UserRepository.get_by_email(email):
             raise AuthError("An account with that email already exists.")
 
         admin_email = (current_app.config.get("ADMIN_EMAIL") or "").strip().lower()
+
         role = Role.ADMIN if admin_email and email == admin_email else Role.USER
+        status = (
+            Status.ACTIVE if admin_email and email == admin_email else Status.PENDING
+        )
 
         user = User(
             username=username,
             email=email,
             role=role,
-            status=Status.PENDING,
+            status=status,
         )
+
         user.set_password(password)
 
         try:
@@ -51,8 +60,11 @@ class AuthService:
 
         email_sent = True
         try:
-            send_account_verification_email(user)
-        except Exception as exc:
+            if user.is_admin:
+                return user, email_sent
+            else:
+                send_account_verification_email(user)
+        except (smtplib.SMTPException,OSError) as exc:
             email_sent = False
             current_app.logger.error(
                 f"Verification email failed for {user.email}: {exc}"
@@ -91,7 +103,7 @@ class AuthService:
 
         try:
             send_account_verification_email(user)
-        except Exception as exc:
+        except (smtplib.SMTPException,OSError) as exc:
             current_app.logger.error(f"Resend email failed for {email}: {exc}")
             raise AuthError(
                 "Could not send email right now. Please check mail settings or try again later."
@@ -100,18 +112,24 @@ class AuthService:
         return "SENT"
 
     @staticmethod
-    def authenticate(username: str, password: str) -> User:
-        user = UserRepository.get_by_username(username)
+    def authenticate(login_input: str, password: str) -> User:
+        stmt = select(User).where(
+            or_(
+                func.lower(User.email) == login_input,
+                func.lower(User.username) == login_input,
+            )
+        )
+        user = db.session.scalar(stmt)
         if not user or not user.check_password(password):
-            raise AuthError("Invalid username or password.", category="danger")
+            raise AuthError("Invalid email/username or password.", "danger")
         if user.status == Status.PENDING:
             raise AuthError(
-                "Please activate your account using the link sent to your email.",
-                category="warning",
+                "Your account is not active. Please verify your email or contact admin.",
+                "warning",
             )
         if user.status == Status.SUSPENDED:
             raise AuthError(
-                "Your account has been suspended. Contact administration.",
+                "Your account has been suspended.Please contact administration.",
                 category="danger",
             )
         return user
@@ -150,14 +168,16 @@ class AuthService:
             return
         try:
             send_password_reset_email(user)
-        except Exception as exc:
+        except (smtplib.SMTPException,OSError) as exc:
             current_app.logger.error(f"Password reset email failed for {email}: {exc}")
 
     @staticmethod
     def verify_reset_token(token: str) -> User:
         user = User.verify_token(token, salt="password-reset", expires_sec=1800)
         if not user:
-            raise AuthError("That password reset link is invalid or has expired.", category="danger")
+            raise AuthError(
+                "That password reset link is invalid or has expired.", category="danger"
+            )
         return user
 
     @staticmethod

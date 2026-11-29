@@ -22,6 +22,7 @@ from app.student.models import (
     DayOfWeek,
     Gender,
     GradeRecord,
+    GuardianRelation,
     LeaveRequest,
     LeaveStatus,
     LeaveType,
@@ -203,7 +204,12 @@ class StudentService:
     @staticmethod
     def update_guardians(student: Student, form_data: dict) -> Student:
         student.guardian_name = form_data["guardian_name"].strip()
-        student.guardian_relation = form_data["guardian_relation"]
+        raw_rel = form_data["guardian_relation"]
+        student.guardian_relation = (
+            GuardianRelation[raw_rel]
+            if raw_rel in GuardianRelation.__members__
+            else GuardianRelation(raw_rel)
+        )
         student.guardian_phone = form_data["guardian_phone"].strip()
         student.guardian_email = (
             form_data["guardian_email"].strip().lower()
@@ -513,7 +519,7 @@ class StudentService:
         course_id: int,
         target_date,
         status_name: str,
-        remarks: str = None,
+        remarks: str | None = None,
     ) -> bool:
         record = StudentAcademicsRepository.get_attendance_record(
             student_id, course_id, target_date

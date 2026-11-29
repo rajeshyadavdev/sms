@@ -26,7 +26,7 @@ from app.auth.forms import (
 )
 from app.auth.services import AuthError, AuthService
 
-auth_bp = Blueprint("auth", __name__)
+auth_bp = Blueprint("auth", __name__,url_prefix="/auth")
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -37,21 +37,24 @@ def register():
     form = RegisterForm()
     if form.validate_on_submit():
         try:
-            _, email_sent = AuthService.register_user(
+            user, email_sent = AuthService.register_user(
                 username=form.username.data,
                 email=form.email.data,
                 password=form.password.data,
             )
-            if email_sent:
-                flash(
-                    "Registration successful! Please check your email to activate your account.",
-                    "info",
-                )
+            if user.is_admin:
+                flash("Registration successful! Please login.", "info")
             else:
-                flash(
-                    "Account created, but we could not send the verification email right now. Please try resending it below.",
-                    "warning",
-                )
+                if email_sent:
+                    flash(
+                        "Registration successful! Please check your email to activate your account.",
+                        "info",
+                    )
+                else:
+                    flash(
+                        "Account created, but we could not send the verification email right now. Please try resending it below.",
+                        "warning",
+                    )
             return redirect(url_for("auth.login"))
         except AuthError as exc:
             flash(str(exc), "danger")
@@ -84,8 +87,11 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         try:
-            user = AuthService.authenticate(form.username.data, form.password.data)
-            login_user(user, remember=form.remember_me.data)
+            login_input = form.username.data.strip().lower()
+            password = form.password.data
+            remember = form.remember_me.data
+            user = AuthService.authenticate(login_input, password)
+            login_user(user, remember)
             flash("Welcome back!", "success")
 
             next_page = request.args.get("next")

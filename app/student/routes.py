@@ -49,8 +49,10 @@ def get_my_profile():
                 "roll_number": student.roll_number,
                 "full_name": student.full_name,
                 "email": current_user.email,
-                "grade_level": student.grade_level,
-                "section": student.section,
+                "grade_level": student.grade_level.value
+                if student.grade_level
+                else None,
+                "section": student.section.value if student.section else None,
             }
         )
 
@@ -80,8 +82,10 @@ def get_student(student_id):
                 "roll_number": student.roll_number,
                 "full_name": student.full_name,
                 "email": student.user.email,
-                "grade_level": student.grade_level,
-                "section": student.section,
+                "grade_level": student.grade_level.value
+                if student.grade_level
+                else None,
+                "section": student.section.value if student.section else None,
             }
         )
 

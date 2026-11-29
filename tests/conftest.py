@@ -11,7 +11,7 @@ from app import create_app
 from app.auth.models import Role, Status, User
 from app.course.models import Course
 from app.extensions import db
-from app.student.models import Gender, Student
+from app.student.models import Gender, GradeLevel, GuardianRelation, Section, Student
 from app.teacher.models import Teacher
 
 
@@ -63,14 +63,14 @@ def app():
             roll_number="STU-T01",
             admission_number="ADM-T01",
             admission_date=date.today(),
-            grade_level="Grade 10",
-            section="A",
+            grade_level=GradeLevel.CLASS_10,
+            section=Section.SECTION_A,
             first_name="Test",
             last_name="Student",
             date_of_birth=date(2010, 5, 1),
             gender=Gender.MALE,
             guardian_name="Parent Test",
-            guardian_relation="Father",
+            guardian_relation=GuardianRelation.FATHER,
             guardian_phone="9876543210",
         )
         db.session.add_all([teacher, student])
@@ -104,13 +104,13 @@ class AuthActions:
 
     def login(self, username, password):
         return self._client.post(
-            "/login",
+            "/auth/login",
             data={"username": username, "password": password},
             follow_redirects=True,
         )
 
     def logout(self):
-        return self._client.post("/logout", follow_redirects=True)
+        return self._client.post("/auth/logout", follow_redirects=True)
 
 
 @pytest.fixture

@@ -26,7 +26,10 @@ class AdminError(Exception):
 class AdminService:
     @staticmethod
     def log_action(
-        actor_id: int, action: str, target: str | None, details: str | None
+        actor_id: int,
+        action: str,
+        target: str | None = None,
+        details: str | None = None,
     ) -> None:
         AuditLogRepository.add(
             AuditLog(

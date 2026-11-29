@@ -16,7 +16,9 @@
 
       <div class="text-center sm:text-left min-w-0 flex-1">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white truncate">{{ current_user.username }}</h2>
+          <h2 id="usernamePreview" class="text-xl font-bold text-gray-900 dark:text-white truncate">
+            {{ current_user.username }}
+          </h2>
           <span
             class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
             {{ current_user.role.value }}
@@ -27,18 +29,19 @@
           </span>
         </div>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ current_user.email }}</p>
-        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Allowed avatar formats: JPG, PNG, WEBP</p>
+        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Allowed avatar formats: JPG, PNG, WEBP (Max. 5MB)</p>
       </div>
     </div>
 
     <!-- Upload Form (enctype="multipart/form-data" required) -->
-    <form method="POST" action="{{ url_for('auth.get_current_user') }}" enctype="multipart/form-data"
-      class="p-6 sm:p-8 space-y-5">
+    <form id="profileUpdateForm" method="POST" action="{{ url_for('auth.get_current_user') }}"
+      enctype="multipart/form-data" class="p-6 sm:p-8 space-y-5">
       {{ form.hidden_tag() }}
 
       <div>
         {{ form.username.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
         {{ form.username(
+        id="usernameInput",
         class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-gray-700 bg-white
         dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         ) }}
@@ -48,7 +51,14 @@
       </div>
 
       <div>
-        {{ form.avatar.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+        <div class="flex items-center justify-between mb-1">
+          {{ form.avatar.label(class="block text-xs font-medium text-gray-700 dark:text-gray-300") }}
+          <button type="button" id="resetAvatarBtn"
+            class="hidden text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer">
+            Reset selection
+          </button>
+        </div>
+
         {{ form.avatar(
         id="avatarInput",
         accept="image/png,image/jpeg,image/webp",
@@ -57,14 +67,20 @@
         dark:file:bg-blue-900/40 dark:file:text-blue-300 cursor-pointer border border-dashed border-gray-300
         dark:border-gray-700 rounded-lg p-2.5"
         ) }}
+
+        <p id="avatarClientError" class="mt-1 text-xs text-red-500 hidden"></p>
+
         {% for error in form.avatar.errors %}
         <p class="mt-1 text-xs text-red-500">{{ error }}</p>
         {% endfor %}
       </div>
 
       <div class="pt-3 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-4">
-        {{ form.submit(class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
-        transition cursor-pointer") }}
+        {{ form.submit(
+        id="submitProfileBtn",
+        class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700
+        transition cursor-pointer"
+        ) }}
 
         <div class="flex items-center gap-4 text-sm">
           {% if current_user.is_student and current_user.student_profile %}
@@ -93,13 +109,66 @@
 
 {% block scripts %}
 <script>
-  document.getElementById('avatarInput')?.addEventListener('change', function (e) {
+  const avatarInput = document.getElementById('avatarInput');
+  const preview = document.getElementById('avatarPreview');
+  const errorEl = document.getElementById('avatarClientError');
+  const resetBtn = document.getElementById('resetAvatarBtn');
+  const usernameInput = document.getElementById('usernameInput');
+  const usernamePreview = document.getElementById('usernamePreview');
+  const profileForm = document.getElementById('profileUpdateForm');
+  const submitBtn = document.getElementById('submitProfileBtn');
+
+  const originalAvatarSrc = preview?.src;
+  const originalUsername = usernamePreview?.textContent.trim();
+
+  // Live username preview in header
+  usernameInput?.addEventListener('input', function (e) {
+    if (usernamePreview) {
+      usernamePreview.textContent = e.target.value.trim() || originalUsername;
+    }
+  });
+
+  // Reset selected image back to current saved avatar
+  resetBtn?.addEventListener('click', function () {
+    if (avatarInput) avatarInput.value = '';
+    if (preview && originalAvatarSrc) preview.src = originalAvatarSrc;
+    errorEl?.classList.add('hidden');
+    resetBtn.classList.add('hidden');
+  });
+
+  // Avatar file validation (5MB max) & live preview
+  avatarInput?.addEventListener('change', function (e) {
     const file = e.target.files[0];
-    if (file) {
-      const preview = document.getElementById('avatarPreview');
-      const objectUrl = URL.createObjectURL(file);
-      preview.onload = () => URL.revokeObjectURL(objectUrl);
-      preview.src = objectUrl;
+    errorEl.classList.add('hidden');
+    errorEl.textContent = '';
+
+    if (!file) {
+      if (preview && originalAvatarSrc) preview.src = originalAvatarSrc;
+      resetBtn?.classList.add('hidden');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      errorEl.textContent = 'File size 5MB se zyada hai. Kripya 5MB se chhoti image select karein.';
+      errorEl.classList.remove('hidden');
+      e.target.value = '';
+      if (preview && originalAvatarSrc) preview.src = originalAvatarSrc;
+      resetBtn?.classList.add('hidden');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    preview.onload = () => URL.revokeObjectURL(objectUrl);
+    preview.src = objectUrl;
+    resetBtn?.classList.remove('hidden');
+  });
+
+  // Prevent double submission while uploading to Cloudinary
+  profileForm?.addEventListener('submit', function () {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      submitBtn.value = 'Updating...';
     }
   });
 </script>

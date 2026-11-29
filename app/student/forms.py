@@ -2,6 +2,7 @@ from datetime import date
 
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired
+from sqlalchemy import func, select
 from wtforms import (
     DateField,
     FloatField,
@@ -17,15 +18,20 @@ from wtforms.validators import (
     Length,
     NumberRange,
     Optional,
+    Regexp,
     ValidationError,
 )
 
 from app.auth.models import User
+from app.extensions import db
 from app.student.models import (
     AssessmentType,
     AttendanceStatus,
     Gender,
+    GradeLevel,
+    GuardianRelation,
     LeaveType,
+    Section,
     Student,
     StudentFee,
 )
@@ -34,9 +40,19 @@ from app.student.models import (
 class StudentForm(FlaskForm):
     # Login Credentials
     username = StringField(
-        "Username", validators=[DataRequired(), Length(min=2, max=20)]
+        "Username",
+        validators=[
+            DataRequired(),
+            Length(min=3, max=30),
+            Regexp(
+                r"^[A-Za-z0-9_.-]+$",
+                message="Username can only contain letters, numbers, dots, underscores, and hyphens.",
+            ),
+        ],
     )
-    email = StringField("Email Address", validators=[DataRequired(), Email()])
+    email = StringField(
+        "Email Address", validators=[DataRequired(), Email(), Length(max=120)]
+    )
     password = PasswordField(
         "Initial Password", validators=[DataRequired(), Length(min=6)]
     )
@@ -51,18 +67,24 @@ class StudentForm(FlaskForm):
     admission_date = DateField(
         "Admission Date", default=date.today, validators=[DataRequired()]
     )
-    grade_level = StringField(
-        "Grade / Class", validators=[DataRequired(), Length(max=20)]
+    grade_level = SelectField(
+        "Grade / Class",
+        choices=[(gl.name, gl.value) for gl in GradeLevel],
+        default=GradeLevel.CLASS_1.name,
+        validators=[DataRequired()],
     )
-    section = StringField("Section", validators=[Optional(), Length(max=10)])
+    section = SelectField(
+        "Section", choices=[(s.name, s.value) for s in Section], validators=[Optional()]
+    )
 
     # Personal Details
     first_name = StringField("First Name", validators=[DataRequired(), Length(max=50)])
-    last_name = StringField("Last Name", validators=[DataRequired(), Length(max=50)])
+    last_name = StringField("Last Name", validators=[Optional(), Length(max=50)])
     date_of_birth = DateField("Date of Birth", validators=[DataRequired()])
     gender = SelectField(
         "Gender",
         choices=[(g.name, g.value.title()) for g in Gender],
+        default=Gender.MALE.name,
         validators=[DataRequired()],
     )
     phone = StringField("Phone Number", validators=[Optional(), Length(max=20)])
@@ -72,8 +94,11 @@ class StudentForm(FlaskForm):
     guardian_name = StringField(
         "Guardian Name", validators=[DataRequired(), Length(max=100)]
     )
-    guardian_relation = StringField(
-        "Relationship", default="Parent", validators=[DataRequired(), Length(max=30)]
+    guardian_relation = SelectField(
+        "Relationship",
+        choices=[(gr.name, gr.value) for gr in GuardianRelation],
+        default=GuardianRelation.FATHER.name,
+        validators=[DataRequired(message="Please select guardian relationship.")],
     )
     guardian_phone = StringField(
         "Guardian Phone", validators=[DataRequired(), Length(max=20)]
@@ -83,19 +108,27 @@ class StudentForm(FlaskForm):
     submit = SubmitField("Enroll Student")
 
     def validate_username(self, field):
-        if User.query.filter_by(username=field.data.strip()).first():
+        clean_username = field.data.strip().lower()
+        if db.session.scalar(
+            select(User).where(func.lower(User.username) == clean_username)
+        ):
             raise ValidationError("Username already exists.")
 
     def validate_email(self, field):
-        if User.query.filter_by(email=field.data.strip().lower()).first():
+        clean_email = field.data.strip().lower()
+        if db.session.scalar(select(User).where(func.lower(User.email) == clean_email)):
             raise ValidationError("Email is already registered.")
 
     def validate_roll_number(self, field):
-        if Student.query.filter_by(roll_number=field.data.strip()).first():
+        if db.session.scalar(
+            select(Student).where(Student.roll_number == field.data.strip())
+        ):
             raise ValidationError("Roll number already exists.")
 
     def validate_admission_number(self, field):
-        if Student.query.filter_by(admission_number=field.data.strip()).first():
+        if db.session.scalar(
+            select(Student).where(Student.admission_number == field.data.strip())
+        ):
             raise ValidationError("Admission number already exists.")
 
 
@@ -114,10 +147,16 @@ class EditStudentForm(FlaskForm):
         "Admission Number", validators=[DataRequired(), Length(max=30)]
     )
     admission_date = DateField("Admission Date", validators=[DataRequired()])
-    grade_level = StringField(
-        "Grade / Class", validators=[DataRequired(), Length(max=20)]
+
+    grade_level = SelectField(
+        "Grade / Class",
+        choices=[(gl.name, gl.value) for gl in GradeLevel],
+        default=GradeLevel.CLASS_1.name,
+        validators=[DataRequired()],
     )
-    section = StringField("Section", validators=[Optional(), Length(max=10)])
+    section = SelectField(
+        "Section", choices=[(s.name, s.value) for s in Section], validators=[Optional()]
+    )
 
     # Personal Details
     first_name = StringField("First Name", validators=[DataRequired(), Length(max=50)])
@@ -135,8 +174,11 @@ class EditStudentForm(FlaskForm):
     guardian_name = StringField(
         "Guardian Name", validators=[DataRequired(), Length(max=100)]
     )
-    guardian_relation = StringField(
-        "Relationship", validators=[DataRequired(), Length(max=30)]
+    guardian_relation = SelectField(
+        "Relationship",
+        choices=[(gr.name, gr.value) for gr in GuardianRelation],
+        default=GuardianRelation.FATHER.name,
+        validators=[DataRequired(message="Please select guardian relationship.")],
     )
     guardian_phone = StringField(
         "Guardian Phone", validators=[DataRequired(), Length(max=20)]
